@@ -12,7 +12,13 @@ module.exports = (env, argv) => ({
         exclude: /node_modules/,
         use: {
           loader: 'babel-loader',
-          options: { presets: ['@babel/preset-env', '@babel/preset-react'] },
+          options: {
+            presets: [
+              '@babel/preset-env',
+              // Babel assumes development unless told; React's production build has no dev JSX helper.
+              ['@babel/preset-react', { development: argv.mode === 'development' }],
+            ],
+          },
         },
       },
       {
