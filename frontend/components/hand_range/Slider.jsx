@@ -1,16 +1,16 @@
 import React, { Component } from 'react'
-import Slider from 'react-rangeslider'
 
 class Horizontal extends Component {
-  constructor (props, context) {
-    super(props, context)
+  constructor (props) {
+    super(props)
     this.state = {
       value: 10
     }
     this.handleChange = this.handleChange.bind(this);
   }
 
-  handleChange(value){
+  handleChange(e){
+    const value = e.target.valueAsNumber;
     this.props.opponentGrid.sliderChange(value/100);
     this.props.updateOGrid(this.props.opponentGrid);
     this.setState({
@@ -23,11 +23,14 @@ class Horizontal extends Component {
     return (
       <div className='horizontal-slider'>
         <h4>Calculate range </h4>
-        <Slider
+        <input
+          type="range"
+          className="range-input"
+          aria-label="Top percentage of hands"
           min={0}
           max={100}
-          value={value}
           step={.5}
+          value={value}
           onChange={this.handleChange}
         />
         <div className='value'>Top percentage: {value} % of hands</div>

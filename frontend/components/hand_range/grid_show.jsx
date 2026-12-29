@@ -3,9 +3,7 @@ import HeroGrid from './HeroGrid.jsx';
 import TableGrid from './TableGrid.jsx';
 import React from 'react';
 import Horizontal from './Slider.jsx';
-import Chart from './chart.jsx';
-import BarChart from './BarChart.jsx';
-import {ProgressBar} from 'react-bootstrap';
+import ProgressBar from 'react-bootstrap/ProgressBar';
 
 class GridShow extends React.Component{
   constructor(props) {
@@ -38,6 +36,7 @@ class GridShow extends React.Component{
 
   updateOGrid(grid) {
     this.props.updateOpponentGrid(grid);
+    this.props.updateNumberPossibleHands();
   }
   updateHGrid(grid) {
     this.props.updateHeroGrid(grid);
@@ -126,16 +125,16 @@ class GridShow extends React.Component{
           <ul className="stats">
             <li className="stats-li"> Opponent's chances at these possible hands. </li>
             <li className="stats-li"> </li>
-            <li className="stats-li"> Quads { Quads }%  <ProgressBar active={Quads_active} now={ Quads  } /> </li>
-            <li className="stats-li"> Full House { Full_House }%  <ProgressBar active={Full_House_active} now={ Full_House } /> </li>
-            <li className="stats-li"> Flushes { Flushes  }%  <ProgressBar active={Flushes_active} now={ Flushes } /> </li>
-            <li className="stats-li"> Straights { Straights }%  <ProgressBar active={Straights_active} now={ Straights } /> </li>
-            <li className="stats-li"> Three of a kind { Three_of_a_kind }%  <ProgressBar active={Three_of_a_kind_active} now={ Three_of_a_kind } /> </li>
-            <li className="stats-li"> Two pair { Two_pair }%   <ProgressBar active={Two_pair_active} now={ Two_pair } /> </li>
-            <li className="stats-li"> A pair { A_pair }% <ProgressBar active= {A_pair_active} now={ A_pair } />      </li>
-            <li className="stats-li"> Ace high { Ace_high }% <ProgressBar active={Ace_high_active} now={  Ace_high } />   </li>
-            <li className="stats-li"> Nothing { Nothing }% <ProgressBar active={Nothing_active} now={ Nothing } />  </li>
-            <li className="stats-li"> Possbile flush draw { Possbile_flush_draw  }% <ProgressBar active={Possbile_flush_draw_active} now={ Possbile_flush_draw } />  </li>
+            <li className="stats-li"> Quads { Quads }%  <ProgressBar animated={Quads_active} now={ Quads  } /> </li>
+            <li className="stats-li"> Full House { Full_House }%  <ProgressBar animated={Full_House_active} now={ Full_House } /> </li>
+            <li className="stats-li"> Flushes { Flushes  }%  <ProgressBar animated={Flushes_active} now={ Flushes } /> </li>
+            <li className="stats-li"> Straights { Straights }%  <ProgressBar animated={Straights_active} now={ Straights } /> </li>
+            <li className="stats-li"> Three of a kind { Three_of_a_kind }%  <ProgressBar animated={Three_of_a_kind_active} now={ Three_of_a_kind } /> </li>
+            <li className="stats-li"> Two pair { Two_pair }%   <ProgressBar animated={Two_pair_active} now={ Two_pair } /> </li>
+            <li className="stats-li"> A pair { A_pair }% <ProgressBar animated= {A_pair_active} now={ A_pair } />      </li>
+            <li className="stats-li"> Ace high { Ace_high }% <ProgressBar animated={Ace_high_active} now={  Ace_high } />   </li>
+            <li className="stats-li"> Nothing { Nothing }% <ProgressBar animated={Nothing_active} now={ Nothing } />  </li>
+            <li className="stats-li"> Possbile flush draw { Possbile_flush_draw  }% <ProgressBar animated={Possbile_flush_draw_active} now={ Possbile_flush_draw } />  </li>
           </ul>
         <div className="slider">
         <Horizontal opponentGrid={this.state.opponentGrid} updateOGrid ={this.updateOGrid} />

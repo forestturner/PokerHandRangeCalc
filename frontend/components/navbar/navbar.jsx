@@ -1,7 +1,5 @@
 
 import React from 'react';
-import { Link, hashHistory } from 'react-router';
-import {Navbar, Nav, NavItem, NavDropdown, MenuItem, FormGroup, FormControl,Button} from 'react-bootstrap';
 
 
 class NavBar extends React.Component {

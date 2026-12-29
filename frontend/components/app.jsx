@@ -1,14 +1,14 @@
 import React from 'react';
-import { Link } from 'react-redux';
+import { Outlet } from 'react-router';
 import NavBarContainer from './navbar/navbar_container';
 import './app.less';
 
-const App = ({children}) => (
+const App = () => (
   <div>
     <header>
       <NavBarContainer />
     </header>
-    {children}
+    <Outlet />
   </div>
 );
 

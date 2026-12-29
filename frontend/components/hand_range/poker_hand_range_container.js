@@ -1,7 +1,7 @@
 import {connect} from 'react-redux';
 import GridShow from './grid_show';
 import { updateOpponentGrid,updateHeroGrid,updateTableGrid,updateNumberPossibleHands,updateSlider }  from '../../actions/grid_actions.js'
-import { merge } from 'lodash';
+import merge from 'lodash/merge';
 
 const mapStateToProps = (state, ownProps) => {
   const opponentGrid = merge({}, state.grids.opponentGrid);

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import AppRouterContainer from './router/router_container';
+import AppRouter from './router/router';
 
 const Root = ({store}) => (
   <Provider store={store}>
-    <AppRouterContainer/>
+    <AppRouter/>
   </Provider>
 );
 

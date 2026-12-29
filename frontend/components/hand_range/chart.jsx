@@ -1,5 +1,5 @@
 import React from 'react';
-import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,BarChart, Bar}  from 'recharts';
+import {YAxis, CartesianGrid, Tooltip, BarChart, Bar}  from 'recharts';
 
 class Chart extends React.Component{
   constructor (props, context) {

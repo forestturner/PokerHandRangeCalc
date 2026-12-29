@@ -53,15 +53,37 @@ describe("Board", () => {
     });
   });
 
-  it("grid contains 169 hand labels (some may repeat due to hands array)", () => {
-    const labels = board.grid.flat().map((t) => t.string);
-    expect(labels.length).toBe(169);
-    // The original hands array has some duplicate labels (e.g. K7s appears
-    // in both the suited and offsuit rows of the grid), so unique count
-    // may be less than 169. Just verify the grid is fully populated.
-    expect(new Set(labels).size).toBeGreaterThan(0);
-    expect(new Set(labels).size).toBeLessThanOrEqual(169);
+  it("labels pairs on the diagonal, suited hands above it and offsuit below", () => {
+    const ranks = "AKQJT98765432";
+    board.grid.forEach((row, i) => {
+      row.forEach((tile, j) => {
+        const expected =
+          i === j ? ranks[i] + ranks[i]
+          : i < j ? ranks[i] + ranks[j] + "s"
+          : ranks[j] + ranks[i] + "o";
+        expect(tile.string).toBe(expected);
+      });
+    });
   });
+
+  it("gives every hand its own slider percentage", () => {
+    expect(Object.keys(board.percentage_table).length).toBe(169);
+    expect(board.percentage_table.K7s).toBe(0.21);
+    expect(board.percentage_table.K7o).toBe(0.345);
+  });
+
+  it.each(["K7", "K6", "K5", "K4", "K3", "K2"])(
+    "%s has 4 suited and 12 offsuit combinations",
+    (ranks) => {
+      const combos = (label) => {
+        const fresh = new Board(13);
+        fresh.grid.flat().find((t) => t.string === label).toggleSelected();
+        return fresh.createPossibleHandsFromSelectedHands([]);
+      };
+      expect(combos(ranks + "s")).toBe(4);
+      expect(combos(ranks + "o")).toBe(12);
+    },
+  );
 
   it("no tiles are selected by default", () => {
     board.selectedHands();

@@ -17,3 +17,21 @@ This Calculator uses react and redux to display and pass data around very smooth
 
 
 ![image of site](http://res.cloudinary.com/dnuopy1ir/image/upload/v1474874798/PokerHandCalc1.3_mgpp3w.png)
+
+## Running locally
+
+Requires Node 22.22 or newer (`.nvmrc` selects Node 24).
+
+```sh
+nvm use
+npm install
+npm start        # dev server at http://localhost:8080
+```
+
+Other commands:
+
+```sh
+npm test         # unit tests
+npm run lint
+npm run build    # writes bundle.js next to index.html
+```

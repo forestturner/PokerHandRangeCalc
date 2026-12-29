@@ -1,6 +1,6 @@
 import {GridConstants} from '../actions/grid_actions.js'
 import * as PokerManger from '../util/poker_manager.js';
-import{ merge } from 'lodash';
+import merge from 'lodash/merge';
 
 let defaultState = {
   opponentGrid: createOpponentGrid(),
