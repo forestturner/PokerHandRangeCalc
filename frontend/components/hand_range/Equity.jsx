@@ -1,5 +1,6 @@
 import React from 'react';
 import { CardFace } from './CardPicker.jsx';
+import Tween from './Tween.jsx';
 
 const percent = (share) => `${(share * 100).toFixed(1)}%`;
 
@@ -26,7 +27,7 @@ const Equity = ({ hero, combos, result, next, showNext, onShowNext, street }) =>
     <section className="panel equity" aria-live="polite">
       <div className="panel-head">
         <h2>Your equity</h2>
-        {!hint && <strong className="equity-total">{percent(result.win + result.tie / 2)}</strong>}
+        {!hint && <strong className="equity-total"><Tween value={result.win + result.tie / 2} format={percent} /></strong>}
       </div>
       {hint ? <p className="results-hint">{hint}</p> : (
         <>

@@ -15,8 +15,9 @@ import PaintBar from './PaintBar.jsx';
 import SuitPicker from './SuitPicker.jsx';
 import RangeVsRange from './RangeVsRange.jsx';
 import Opponents from './Opponents.jsx';
+import GuessGame from './GuessGame.jsx';
 import { weighCombos, handShare, rangeSize, prune, formatCount } from '../../util/weights.js';
-import { readOptions, writeOptions, applyLook } from '../../util/options.js';
+import { readOptions, writeOptions, applyOptions } from '../../util/options.js';
 import { TOTAL_COMBOS, QUICK_SETS, toggleSet } from '../../util/range.js';
 import { encodeRange, decodeRange, toHash, fromHash } from '../../util/share.js';
 import { union, breakdown as breakDown } from '../../util/hand_breakdown.js';
@@ -82,7 +83,7 @@ class GridShow extends React.Component{
 
   chooseOptions(options) {
     writeOptions(options);
-    applyLook(options.look);
+    applyOptions(options);
     this.setState({ options });
   }
 
@@ -318,6 +319,7 @@ class GridShow extends React.Component{
           <SavedRanges current={encodeRange(tiles)} extras={this.savedExtras(extras)} onLoad={this.loadRange} />
         </section>
         <div className="side">
+          {options.guess && <GuessGame />}
           <Side hero={this.props.hero} board={this.props.board} dead={this.props.dead} combos={list}
             onChange={this.props.setCards} />
           {options.opponents && (

@@ -194,3 +194,88 @@
 @media (min-width: 1101px) and (max-width: 1240px) {
   .toolbar { position: static; grid-column: 1 / -1; justify-content: flex-end; margin-bottom: -8px; }
 }
+
+/* Animations, when switched on. Fast starts, nothing longer than a third of a second. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] { --ease: cubic-bezier(.23, 1, .32, 1); }
+  [data-motion="on"] button { transition: transform .12s var(--ease), background-color .16s, border-color .16s, color .16s, box-shadow .16s; }
+  [data-motion="on"] button:active:not(:disabled) { transform: scale(.95); }
+  [data-motion="on"] .tile.selected { animation: tile-pop .24s var(--ease); }
+  [data-motion="on"] .slot.is-filled { animation: deal .28s var(--ease); }
+  [data-motion="on"] :is(.result-bar, .equity-bar span, .versus-bar span) { transition: width .3s var(--ease); }
+  [data-motion="on"] :is(.panel, .result-hands, .continues, .suit-picker) { animation: rise .24s var(--ease) backwards; }
+  [data-motion="on"] .options-menu { transform-origin: top right; animation: menu .16s var(--ease); }
+  @keyframes tile-pop { 0% { transform: scale(.82); } 60% { transform: scale(1.09); } 100% { transform: scale(1); } }
+  @keyframes deal { from { opacity: 0; transform: translateY(-14px) rotate(-8deg) scale(.92); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(7px); } }
+  @keyframes menu { from { opacity: 0; transform: scale(.95); } }
+}
+
+/* Button styles, for the page's ordinary buttons, not grid squares or text links. Every rule names the
+   same list of buttons, so they all weigh the same and the narrower, later rule wins. */
+/* Push down: a raised key that sinks as you press it, after Josh Comeau's 3D button. */
+[data-buttons="raised"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]) {
+  --edge-colour: color-mix(in srgb, var(--text) 28%, var(--panel));
+  border: 1px solid var(--edge-colour); border-radius: 8px; box-shadow: 0 3px 0 var(--edge-colour); margin-bottom: 3px; font-weight: 600;
+}
+[data-buttons="raised"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"])[aria-pressed="true"] {
+  --edge-colour: color-mix(in srgb, var(--accent) 55%, #000);
+  background: var(--accent); color: #fff; transform: translateY(2px); box-shadow: 0 1px 0 var(--edge-colour);
+}
+[data-buttons="raised"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]):active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--edge-colour); }
+[data-buttons="raised"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]):disabled { box-shadow: none; transform: translateY(3px); }
+[data-buttons="raised"] .deck .card { box-shadow: 0 3px 0 color-mix(in srgb, var(--text) 25%, var(--panel)); }
+[data-buttons="raised"] .deck .card[aria-pressed="true"], [data-buttons="raised"] .deck .card:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: none; }
+
+/* Soft: tinted pills with no outline. */
+[data-buttons="soft"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]) {
+  border: 0; border-radius: 999px; padding: 5px 13px; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); font-weight: 600;
+}
+[data-buttons="soft"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]):hover:not(:disabled, [aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 30%, var(--panel)); }
+[data-buttons="soft"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"])[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* Poker chips: round, with the striped rim of a chip. */
+[data-buttons="chips"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]) {
+  border: 3px dashed rgb(255 255 255 / .75); border-radius: 999px; padding: 3px 12px; background: #2d5f9e; color: #fff; font-weight: 700;
+  box-shadow: 0 0 0 2px #2d5f9e, 0 3px 6px rgb(0 0 0 / .3); margin: 2px;
+}
+[data-buttons="chips"] :is(.quick-sets button, .mode button, .toggle) small { color: rgb(255 255 255 / .8); }
+[data-buttons="chips"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"])[aria-pressed="true"] { background: #b3261e; color: #fff; box-shadow: 0 0 0 2px #b3261e, 0 3px 6px rgb(0 0 0 / .3); }
+[data-buttons="chips"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .saved form button[type="submit"]):disabled { opacity: .45; }
+
+/* the chunkier styles need tighter padding on a phone, and the toolbar may take a second line */
+[data-buttons] .toolbar { flex-wrap: wrap; }
+@media (max-width: 500px) {
+  html:root[data-buttons] .toolbar > button, html:root[data-buttons] .toolbar > .options > button { padding: 3px 7px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* fast going down, a little bounce coming back */
+  [data-buttons="raised"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .deck .card) { transition: transform .25s cubic-bezier(.3, 1.5, .6, 1), box-shadow .25s cubic-bezier(.3, 1.5, .6, 1); }
+  [data-buttons="raised"] :is(.toolbar button, .quick-sets button, .mode button, .toggle, .deck .card):active { transition-duration: 34ms; }
+}
+
+/* Guess the equity */
+.guess { position: relative; }
+.guess-streak { font-size: 12px; color: var(--muted); }
+.guess-spot { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.guess-cards { display: flex; align-items: center; gap: 5px; margin: 0; min-height: 48px; font-size: 12px; color: var(--muted); }
+.guess-cards span { margin-right: 3px; }
+.guess-cards .slot { display: grid; place-items: center; margin: 0; cursor: default; color: var(--text); font-size: 17px; }
+.guess-against { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
+.guess-slider { display: block; margin-bottom: 8px; font-size: 13px; }
+.guess-slider b { margin-left: 6px; font-size: 20px; font-variant-numeric: tabular-nums; }
+.guess-slider input { display: block; width: 100%; margin-top: 4px; accent-color: var(--accent); }
+.guess-answer p { margin: 0 0 8px; font-size: 13px; }
+.guess-answer .guess-verdict { margin-bottom: 2px; font-size: 22px; font-weight: bold; color: var(--muted); }
+.guess-answer.is-good .guess-verdict { color: var(--link); }
+.burst { display: none; }
+@media (max-width: 900px) { .guess { order: -1; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .guess-spot { animation: deal .28s var(--ease); }
+  [data-motion="on"] .guess-verdict { animation: tile-pop .3s var(--ease); }
+  [data-motion="on"] .burst { display: block; position: absolute; left: 50%; bottom: 60px; pointer-events: none; }
+  [data-motion="on"] .burst i { position: absolute; width: 9px; height: 9px; border: 2px dashed #fff; border-radius: 50%; background: var(--accent); opacity: 0; animation: burst .6s var(--ease); }
+  [data-motion="on"] .burst i:nth-child(even) { background: #d9a520; }
+  @keyframes burst { from { opacity: 1; transform: rotate(var(--turn)) translateX(8px); } to { opacity: 0; transform: rotate(var(--turn)) translateX(90px); } }
+}

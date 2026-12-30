@@ -3,6 +3,7 @@ import OpponentGrid from './OpponentGrid.jsx';
 import RangeText from './RangeText.jsx';
 import Positions from './Positions.jsx';
 import useDelayed from './useDelayed.js';
+import Tween from './Tween.jsx';
 import { Board } from '../../util/poker_manager.js';
 import { encodeRange, decodeRange } from '../../util/share.js';
 import { readStored, writeStored } from '../../util/stored.js';
@@ -66,7 +67,7 @@ const RangeVsRange = ({ theirs, extras, board, dead }) => {
     <section className="panel versus" aria-live="polite">
       <div className="panel-head">
         <h2>Range against range</h2>
-        {!hint && <strong className="equity-total">{percent(mineShare)}</strong>}
+        {!hint && <strong className="equity-total"><Tween value={mineShare} format={percent} /></strong>}
       </div>
       {hint ? <p className="results-hint">{hint}</p> : (
         <>

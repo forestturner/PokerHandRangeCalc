@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import useDelayed from './useDelayed.js';
+import Tween from './Tween.jsx';
 import { POSITIONS } from '../../util/positions.js';
 import { parseRange } from '../../util/summary.js';
 import { combosOf } from '../../util/weights.js';
@@ -44,7 +45,7 @@ const Opponents = ({ hero, combos, board, dead }) => {
     <section className="panel opponents" aria-live="polite">
       <div className="panel-head">
         <h2>More opponents</h2>
-        {!hint && <strong className="equity-total">{percent(result.equity)}</strong>}
+        {!hint && <strong className="equity-total"><Tween value={result.equity} format={percent} /></strong>}
       </div>
       {hint ? <p className="results-hint">{hint}</p> : (
         <p className="opponents-detail">

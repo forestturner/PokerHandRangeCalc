@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LOOKS, FEATURES, BASE, onCount } from '../../util/options.js';
+import { LOOKS, BUTTONS, FEEL, FEATURES, BASE, onCount } from '../../util/options.js';
+import { lessMotion } from '../../util/motion.js';
 
 const OptionsPanel = ({ options, onChange }) => {
   const [open, setOpen] = useState(false);
@@ -26,25 +27,32 @@ const OptionsPanel = ({ options, onChange }) => {
       {open && (
         <div className="options-menu panel" role="dialog" aria-label="Options to try">
           <p>Everything here is off until you switch it on. With all of it off you have the current version.</p>
-          <fieldset>
-            <legend>Look</legend>
-            <div className="quick-sets">
-              {LOOKS.map(([key, name]) => (
-                <button type="button" key={key} aria-pressed={options.look === key} onClick={() => onChange({ ...options, look: key })}>
-                  {name}
-                </button>
+          {[['Look', 'look', LOOKS], ['Buttons', 'buttons', BUTTONS]].map(([title, name, list]) => (
+            <fieldset key={name}>
+              <legend>{title}</legend>
+              <div className="quick-sets">
+                {list.map(([key, label]) => (
+                  <button type="button" key={key} aria-pressed={options[name] === key} onClick={() => onChange({ ...options, [name]: key })}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          {[['Feel', FEEL], ['Features', FEATURES]].map(([title, list]) => (
+            <fieldset key={title}>
+              <legend>{title}</legend>
+              {list.map(([key, name, detail]) => (
+                <label key={key}>
+                  <input type="checkbox" checked={options[key]} onChange={(e) => onChange({ ...options, [key]: e.target.checked })} />
+                  <span>
+                    <b>{name}</b> {detail}
+                    {key === 'motion' && lessMotion() && ' Your device asks for less motion, so they stay off.'}
+                  </span>
+                </label>
               ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Features</legend>
-            {FEATURES.map(([key, name, detail]) => (
-              <label key={key}>
-                <input type="checkbox" checked={options[key]} onChange={(e) => onChange({ ...options, [key]: e.target.checked })} />
-                <span><b>{name}</b> {detail}</span>
-              </label>
-            ))}
-          </fieldset>
+            </fieldset>
+          ))}
           <button type="button" className="toggle" disabled={!count} onClick={() => onChange({ ...BASE })}>
             Back to the current version
           </button>
