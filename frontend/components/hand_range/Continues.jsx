@@ -5,7 +5,7 @@ const tidy = (n) => String(Number(n.toFixed(2)));
 const percent = (count, total) => `${(total ? (count / total) * 100 : 0).toFixed(1)}%`;
 
 // Shown while rows are being added up: what share of the range is in at least one ticked row.
-const Continues = ({ chosen, onChoose, count, total, pinned, board }) => {
+const Continues = ({ chosen, onChoose, count, total, pinned, board, onKeep }) => {
   const toggle = (keys) => {
     const all = keys.every((key) => chosen.includes(key));
     onChoose(all ? chosen.filter((key) => !keys.includes(key)) : [...new Set([...chosen, ...keys])]);
@@ -28,6 +28,11 @@ const Continues = ({ chosen, onChoose, count, total, pinned, board }) => {
             {name}
           </button>
         ))}
+        {onKeep && (
+          <button type="button" className="toggle" disabled={!count || count >= total} onClick={() => onKeep(chosen, count, total)}>
+            Keep only these
+          </button>
+        )}
       </div>
     </div>
   );

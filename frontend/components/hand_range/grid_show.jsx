@@ -16,6 +16,21 @@ import SuitPicker from './SuitPicker.jsx';
 import RangeVsRange from './RangeVsRange.jsx';
 import Opponents from './Opponents.jsx';
 import GuessGame from './GuessGame.jsx';
+import DailyFive from './DailyFive.jsx';
+import RangeQuiz from './RangeQuiz.jsx';
+import Study from './Study.jsx';
+import HandPaste from './HandPaste.jsx';
+import Palette from './Palette.jsx';
+import Shortcuts from './Shortcuts.jsx';
+import Toast from './Toast.jsx';
+import Tabs from './Tabs.jsx';
+import Folding from './Folding.jsx';
+import { POSITIONS } from '../../util/positions.js';
+import { randomFlop } from '../../util/cards.js';
+import { chooseTheme, currentTheme } from '../../util/theme.js';
+import { GROUPS, LOOKS, BUTTONS } from '../../util/options.js';
+import { allCombos } from '../../util/study.js';
+import { narrow } from '../../util/narrow.js';
 import { weighCombos, handShare, rangeSize, prune, formatCount } from '../../util/weights.js';
 import { readOptions, writeOptions, applyOptions } from '../../util/options.js';
 import { TOTAL_COMBOS, QUICK_SETS, toggleSet } from '../../util/range.js';
@@ -24,6 +39,16 @@ import { union, breakdown as breakDown } from '../../util/hand_breakdown.js';
 import { start, record, undo, redo } from '../../util/history.js';
 import { summaryText, notation } from '../../util/summary.js';
 import { equity } from '../../util/equity.js';
+
+// After a whole range is chosen at once, the grid lights up from its corner. A class on the grid,
+// taken off again, so nothing else is redrawn.
+const wave = () => {
+  const grid = document.querySelector('.range-panel .matrix');
+  if (!grid) return;
+  [...grid.children].forEach((square, i) => square.style.setProperty('--wait', (i % 13) + Math.floor(i / 13)));
+  grid.classList.add('wave');
+  setTimeout(() => grid.classList.remove('wave'), 800);
+};
 
 class GridShow extends React.Component{
   constructor(props) {
@@ -40,6 +65,8 @@ class GridShow extends React.Component{
       weights: {}, // hands that only count some of the time, as percentages
       dropped: [], // single combos left out of the range
       brush: 100, // the weight painted onto hands
+      narrowed: null, // what the last "keep only these" left, to say so under the results
+      toast: null, // the latest big change, offered for undo
       suitMode: false, // whether a click on the grid opens a hand's suits
       inspected: null
     };
@@ -57,6 +84,43 @@ class GridShow extends React.Component{
     this.chooseOptions = this.chooseOptions.bind(this);
     this.weigh = this.weigh.bind(this);
     this.toggleCombo = this.toggleCombo.bind(this);
+    this.keepOnly = this.keepOnly.bind(this);
+    this.setCards = this.setCards.bind(this);
+    this.say = this.say.bind(this);
+    this.hush = () => this.setState({ toast: null });
+  }
+
+  say(message) {
+    if (this.state.options.motion) wave();
+    this.setState({ toast: { message, id: Date.now() } });
+  }
+  setCards(board, dead, hero) {
+    const had = this.props.hero.length + this.props.board.length + this.props.dead.length;
+    if (had && !(board.length + dead.length + hero.length)) this.say('Cards cleared');
+    this.props.setCards(board, dead, hero);
+  }
+
+  // Everything the command search and the shortcuts can do.
+  commands(change, setHands, tiles) {
+    const { options } = this.state;
+    const { hero, dead } = this.props;
+    const theme = currentTheme() === 'dark' ? 'light' : 'dark';
+    return [
+      ['Random flop', () => this.setCards(randomFlop([...hero, ...dead]), dead, hero)],
+      ['Clear range', () => { change(() => tiles.forEach((tile) => { tile.selected = false; }))(); this.say('Range cleared'); }],
+      ['Clear cards', () => this.setCards([], [], [])],
+      ['Try an example', this.showExample],
+      ['Undo', this.undo],
+      ['Redo', this.redo],
+      ['Copy link', () => navigator.clipboard?.writeText(window.location.href).then(() => this.say('Link copied'), () => this.say('Copy the address bar instead'))],
+      [`${theme === 'dark' ? 'Dark' : 'Light'} theme`, () => { chooseTheme(theme); window.dispatchEvent(new Event('themechosen')); }],
+      ...QUICK_SETS.map(([name, matches]) => [`Add or remove ${name.toLowerCase()}`, () => { change(() => toggleSet(tiles, matches))(); this.say(`${name} changed`); }]),
+      ...POSITIONS.map((seat) => [`Range for ${seat.name} (${seat.percent}%)`, () => { setHands(seat.hands); this.say(`${seat.name} range set`); }]),
+      ...[5, 10, 20, 30, 50].map((top) => [`Top ${top}% of hands`, () => { this.pickTop(top); this.say(`Top ${top}% set`); }]),
+      ...GROUPS.flatMap(([, list]) => list.map(([key, name]) => [`${options[key] ? 'Turn off' : 'Turn on'} ${name}`, () => this.chooseOptions({ ...this.state.options, [key]: !this.state.options[key] })])),
+      ...LOOKS.map(([key, name]) => [`Look: ${name}`, () => this.chooseOptions({ ...this.state.options, look: key })]),
+      ...BUTTONS.map(([key, name]) => [`Buttons: ${name}`, () => this.chooseOptions({ ...this.state.options, buttons: key })]),
+    ];
   }
 
   componentDidMount() {
@@ -90,7 +154,7 @@ class GridShow extends React.Component{
   // Partial hands and left-out combos, only while their options are on.
   extras() {
     const { options, weights, dropped } = this.state;
-    return { weights: options.partial ? weights : {}, dropped: options.suits ? dropped : [] };
+    return { weights: options.partial ? weights : {}, dropped: options.suits || options.narrow ? dropped : [] };
   }
   // Only what there is, so saved ranges without either look as they always have.
   savedExtras({ weights, dropped }) {
@@ -123,6 +187,33 @@ class GridShow extends React.Component{
       tile.selected = selected;
       this.pickByHand(this.state.opponentGrid);
     }
+  }
+
+  // Cuts the range down to the combos in the ticked rows, ready for the next card.
+  keepOnly(rows, count, total) {
+    const tiles = this.state.opponentGrid.grid.flat();
+    const { weights, dropped } = this.extras();
+    const hands = tiles.filter((tile) => tile.selected).map((tile) => tile.string);
+    const left = narrow(hands, this.props.board, rows, dropped);
+    tiles.forEach((tile) => { tile.selected = left.hands.includes(tile.string); });
+    this.setState({
+      top: null, chosen: null, focus: null, dropped: left.dropped,
+      weights: prune(weights, [], new Set(left.hands)).weights,
+      narrowed: { range: encodeRange(tiles), dropped: left.dropped, count, total }
+    });
+    this.say('Range narrowed');
+    this.updateOGrid(this.state.opponentGrid);
+  }
+
+  // As combos(), but keeping those your own cards rule out. Kept between renders in the same way.
+  everyCombo(hands) {
+    const { weights, dropped } = this.extras();
+    const { board, dead } = this.props;
+    const key = [hands.join(), board, dead, JSON.stringify([weights, dropped])];
+    if (!this.everyCache || key.some((part, i) => part !== this.everyCache.key[i])) {
+      this.everyCache = { key, combos: allCombos(hands, [...board, ...dead], weights, dropped) };
+    }
+    return this.everyCache.combos;
   }
 
   // The whole spot as address-bar text.
@@ -171,6 +262,7 @@ class GridShow extends React.Component{
     this.selectRange(range);
     this.restore(weights, dropped);
     this.pickByHand(this.state.opponentGrid);
+    this.say('Saved range loaded');
   }
   // A link or saved range that has partial hands or left-out combos switches that option on,
   // for this visit only, so its numbers come out as they were made.
@@ -179,9 +271,12 @@ class GridShow extends React.Component{
       const next = {
         ...options,
         partial: options.partial || Object.keys(weights).length > 0,
-        suits: options.suits || dropped.length > 0
+        suits: options.suits || (!options.narrow && dropped.length > 0)
       };
-      return { options: next, weights: next.partial ? weights : state.weights, dropped: next.suits ? dropped : state.dropped };
+      return {
+        options: next, weights: next.partial ? weights : state.weights,
+        dropped: next.suits || next.narrow ? dropped : state.dropped
+      };
     });
   }
 
@@ -200,6 +295,7 @@ class GridShow extends React.Component{
 
   // A common spot: top pair against a range of the best fifth of hands.
   showExample() {
+    this.say('Example loaded');
     this.pickTop(20);
     this.props.setCards(['Kh', '8h', '4c'], [], ['As', 'Kd']);
   }
@@ -259,6 +355,11 @@ class GridShow extends React.Component{
       focused = ticked.count ? { label: 'ticked rows', ...ticked } : undefined;
     }
     const setFocus = (focus) => this.setState({ focus });
+    // Said for as long as the range is as narrowing left it.
+    const { narrowed } = this.state;
+    const note = narrowed && this.state.options.narrow && narrowed.dropped === this.state.dropped && narrowed.range === encodeRange(tiles)
+      ? `Kept ${formatCount(narrowed.count)} of ${formatCount(narrowed.total)} combos. Add the next card to see how they hit it, or press Undo.`
+      : null;
     const { options } = this.state;
     const setHands = (hands) => change(() => tiles.forEach((tile) => { tile.selected = hands.includes(tile.string); }))();
     const setChosen = (next) => this.setState({ chosen: next, focus: null });
@@ -274,6 +375,12 @@ class GridShow extends React.Component{
             onUndo={this.undo} onRedo={this.redo} />
           <ShareButton />
           <ThemeButton />
+          {(options.palette || options.keys) && (
+            <>
+              {options.palette && <Palette commands={() => this.commands(change, setHands, tiles)} />}
+              {options.keys && <Shortcuts commands={() => this.commands(change, setHands, tiles)} />}
+            </>
+          )}
           <OptionsPanel options={this.state.options} onChange={this.chooseOptions} />
         </div>
         <section className="panel range-panel">
@@ -281,7 +388,7 @@ class GridShow extends React.Component{
             <h2>Opponent's range</h2>
             <span className="range-size">{formatCount(combos)} combos · {share.toFixed(1)}%</span>
             <button type="button" className="link-button" disabled={!combos}
-              onClick={change(() => tiles.forEach((tile) => { tile.selected = false; }))}>
+              onClick={() => { change(() => tiles.forEach((tile) => { tile.selected = false; }))(); this.say('Range cleared'); }}>
               Clear range
             </button>
           </div>
@@ -296,17 +403,17 @@ class GridShow extends React.Component{
             {QUICK_SETS.map(([name, matches]) => (
               <button type="button" key={name}
                 aria-pressed={tiles.every((tile) => !matches(tile.string) || tile.selected)}
-                onClick={change(() => toggleSet(tiles, matches))}>
+                onClick={() => { change(() => toggleSet(tiles, matches))(); this.say(`${name} changed`); }}>
                 {name}
               </button>
             ))}
           </div>
-          {options.positions && <Positions current={selected} onPick={setHands} />}
+          {options.positions && <Positions current={selected} onPick={(hands) => { setHands(hands); this.say('Seat range set'); }} />}
           <PaintBar brush={this.state.brush} onBrush={options.partial ? (brush) => this.setState({ brush }) : null}
             suitMode={this.state.suitMode} onSuitMode={options.suits ? (suitMode) => this.setState({ suitMode }) : null} />
-          <OpponentGrid opponentGrid={opponentGrid} updateOGrid={this.pickByHand} focused={focused} live={live}
+          <OpponentGrid opponentGrid={opponentGrid} updateOGrid={this.pickByHand} focused={focused} live={live} heat={options.heat}
             brush={options.partial ? this.state.brush : null} weightOf={(hand) => this.state.weights[hand] ?? 100} onWeigh={this.weigh}
-            shareOf={options.partial || options.suits ? (hand) => handShare(hand, extras.weights, extras.dropped) : undefined}
+            shareOf={options.partial || options.suits || options.narrow ? (hand) => handShare(hand, extras.weights, extras.dropped) : undefined}
             onInspect={options.suits && this.state.suitMode ? (inspected) => this.setState({ inspected }) : undefined} />
           {options.suits && this.state.suitMode && (
             <SuitPicker hand={this.state.inspected} dropped={this.state.dropped} onToggle={this.toggleCombo}
@@ -319,25 +426,54 @@ class GridShow extends React.Component{
           <SavedRanges current={encodeRange(tiles)} extras={this.savedExtras(extras)} onLoad={this.loadRange} />
         </section>
         <div className="side">
-          {options.guess && <GuessGame />}
-          <Side hero={this.props.hero} board={this.props.board} dead={this.props.dead} combos={list}
-            onChange={this.props.setCards} />
-          {options.opponents && (
-            <Opponents hero={this.props.hero} combos={list} board={this.props.board} dead={this.props.dead} />
-          )}
-          {combos ? (
-            <Results breakdown={breakdown} board={this.props.board} dead={this.props.dead}
-              hero={this.props.hero} combos={list} size={combos} pinned={this.state.pinned}
-              onPin={(pin) => this.setState({ pinned: pin ? { range: encodeRange(tiles), ...extras } : null })}
-              focus={this.state.focus} onFocus={setFocus} chosen={chosen} onChoose={setChosen}
-              summary={() => this.summary()} spot={this.spot()} />
-          ) : (
-            <StartHere hero={this.props.hero} board={this.props.board} dead={this.props.dead} onExample={this.showExample} />
-          )}
-          {options.versus && (
-            <RangeVsRange theirs={encodeRange(tiles)} extras={extras} board={this.props.board} dead={this.props.dead} />
-          )}
+          <Tabs on={options.tabs} top={(
+            <Side hero={this.props.hero} board={this.props.board} dead={this.props.dead} combos={list}
+              onChange={this.setCards} odds={options.odds} bar={options.phonebar} />
+          )} groups={[
+            ['play', 'Games', (options.daily || options.guess || options.quiz) && (
+              <>
+                {options.daily && <DailyFive />}
+                {options.guess && <GuessGame />}
+                {options.quiz && <RangeQuiz />}
+              </>
+            )],
+            ['study', 'Study', (options.paste || options.texture || options.buckets || options.ahead || options.blockers) && (
+              <>
+                {options.paste && (
+                  <HandPaste onRead={({ hero, board }) => {
+                    this.setCards(board, this.props.dead.filter((card) => ![...hero, ...board].includes(card)), hero);
+                    this.say('Cards set from your text');
+                  }} />
+                )}
+                {(options.texture || options.buckets || options.ahead || options.blockers) && (
+                  <Study options={options} hero={this.props.hero} board={this.props.board} combos={list}
+                    every={options.blockers ? this.everyCombo([...selected]) : list} />
+                )}
+              </>
+            )],
+            ['results', 'Results', (
+              <>
+                {options.opponents && (
+                  <Opponents hero={this.props.hero} combos={list} board={this.props.board} dead={this.props.dead} />
+                )}
+                {combos ? (
+                  <Results breakdown={breakdown} board={this.props.board} dead={this.props.dead}
+                    hero={this.props.hero} combos={list} size={combos} pinned={this.state.pinned}
+                    onPin={(pin) => this.setState({ pinned: pin ? { range: encodeRange(tiles), ...extras } : null })}
+                    focus={this.state.focus} onFocus={setFocus} chosen={chosen} onChoose={setChosen}
+                    summary={() => this.summary()} spot={this.spot()} onKeep={options.narrow ? this.keepOnly : null} note={note} />
+                ) : (
+                  <StartHere hero={this.props.hero} board={this.props.board} dead={this.props.dead} onExample={this.showExample} />
+                )}
+              </>
+            )],
+            ['versus', 'Range vs range', options.versus && (
+              <RangeVsRange theirs={encodeRange(tiles)} extras={extras} board={this.props.board} dead={this.props.dead} />
+            )],
+          ]} />
         </div>
+        {options.toasts && <Toast toast={this.state.toast} onUndo={() => { this.undo(); this.hush(); }} onDone={this.hush} />}
+        {options.folding && <Folding />}
       </div>
     );
   }

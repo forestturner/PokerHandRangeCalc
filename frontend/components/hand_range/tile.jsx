@@ -4,7 +4,7 @@ const kind = (hand) => (hand.length === 2 ? 'pair' : hand[2] === 's' ? 'suited' 
 
 // "hit" is set while a result row is highlighted: how many of this hand's live combos are in it.
 // "part" is how much of a selected hand is in the range, when that is less than all of it.
-const Tile = ({ tile, hit, part = 1, ...handlers }) => {
+const Tile = ({ tile, hit, part = 1, heat, ...handlers }) => {
   let state = tile.selected ? ' selected' : '';
   let fill;
   if (tile.selected && part < 1 && !hit) {
@@ -14,6 +14,10 @@ const Tile = ({ tile, hit, part = 1, ...handlers }) => {
   if (hit) {
     state += hit.count ? ' hit' : ' miss';
     if (hit.count) fill = { '--fill': `${(hit.count / hit.live) * 100}%` };
+  }
+  if (heat !== undefined && !hit) {
+    state += ' heat';
+    fill = { ...fill, '--heat': `${heat}%` };
   }
   return (
     <button

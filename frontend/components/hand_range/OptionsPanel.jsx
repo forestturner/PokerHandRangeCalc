@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LOOKS, BUTTONS, FEEL, FEATURES, BASE, onCount } from '../../util/options.js';
+import { LOOKS, BUTTONS, GROUPS, BASE, onCount } from '../../util/options.js';
 import { lessMotion } from '../../util/motion.js';
 
 const OptionsPanel = ({ options, onChange }) => {
   const [open, setOpen] = useState(false);
+  const [find, setFind] = useState('');
   const box = useRef(null);
   const count = onCount(options);
 
@@ -39,20 +40,28 @@ const OptionsPanel = ({ options, onChange }) => {
               </div>
             </fieldset>
           ))}
-          {[['Feel', FEEL], ['Features', FEATURES]].map(([title, list]) => (
-            <fieldset key={title}>
-              <legend>{title}</legend>
-              {list.map(([key, name, detail]) => (
-                <label key={key}>
-                  <input type="checkbox" checked={options[key]} onChange={(e) => onChange({ ...options, [key]: e.target.checked })} />
-                  <span>
-                    <b>{name}</b> {detail}
-                    {key === 'motion' && lessMotion() && ' Your device asks for less motion, so they stay off.'}
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          ))}
+          <input type="search" className="options-find" aria-label="Find an option" placeholder="Find an option"
+            value={find} onChange={(e) => setFind(e.target.value)} />
+          {GROUPS.map(([title, list]) => {
+            const words = find.trim().toLowerCase();
+            const shown = list.filter(([, name, detail]) => `${title} ${name} ${detail}`.toLowerCase().includes(words));
+            const on = list.filter(([key]) => options[key]).length;
+            if (!shown.length) return null;
+            return (
+              <details key={title} open={words ? true : undefined}>
+                <summary>{title} <small>{on ? `${on} on` : `${list.length} to try`}</small></summary>
+                {shown.map(([key, name, detail]) => (
+                  <label key={key}>
+                    <input type="checkbox" checked={options[key]} onChange={(e) => onChange({ ...options, [key]: e.target.checked })} />
+                    <span>
+                      <b>{name}</b> {detail}
+                      {key === 'motion' && lessMotion() && ' Your device asks for less motion, so they stay off.'}
+                    </span>
+                  </label>
+                ))}
+              </details>
+            );
+          })}
           <button type="button" className="toggle" disabled={!count} onClick={() => onChange({ ...BASE })}>
             Back to the current version
           </button>

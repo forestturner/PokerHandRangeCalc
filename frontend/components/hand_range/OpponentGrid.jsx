@@ -1,11 +1,12 @@
 import Tile from './tile';
 import React, { useRef, useState } from 'react';
 import { handFacts } from '../../util/range.js';
+import { HAND_EQUITY } from '../../util/hand_equity.js';
 import useArrowKeys from './useArrowKeys.js';
 
 // The last four props serve options: partial hands (brush, weightOf, onWeigh, shareOf) and
 // suit picking (onInspect). Without them a click simply adds or removes a hand.
-const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live, brush = null, weightOf, onWeigh, shareOf, onInspect }) => {
+const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live, heat, brush = null, weightOf, onWeigh, shareOf, onInspect }) => {
   const paint = useRef(false); // what a mouse drag is setting hands to
   const usedPointer = useRef(false); // so the click after a mouse press doesn't undo it
   const last = useRef(null); // where the mouse was, to fill in squares a fast drag jumps over
@@ -55,6 +56,8 @@ const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live, brush = null, 
           tile={tile}
           hit={focused && { count: focused.hands[tile.string] || 0, live: live[tile.string] }}
           part={shareOf?.(tile.string)}
+          // from about 30% equity (72o) to 85% (AA)
+          heat={heat ? Math.max(0, Math.round(((HAND_EQUITY[tile.string] - 30) / 55) * 85)) : undefined}
           // Touch keeps plain taps, so a swipe over the grid still scrolls the page.
           onPointerEnter={() => setLooked(tile.string)}
           onFocus={() => setLooked(tile.string)}

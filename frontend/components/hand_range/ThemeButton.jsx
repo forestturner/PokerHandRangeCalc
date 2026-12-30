@@ -8,7 +8,11 @@ const ThemeButton = () => {
     const query = systemQuery();
     const update = () => setTheme(currentTheme());
     query?.addEventListener('change', update);
-    return () => query?.removeEventListener('change', update);
+    window.addEventListener('themechosen', update); // picked from the command search
+    return () => {
+      query?.removeEventListener('change', update);
+      window.removeEventListener('themechosen', update);
+    };
   }, []);
 
   const other = theme === 'dark' ? 'light' : 'dark';

@@ -1,7 +1,7 @@
 // The guess-your-equity game: deals a spot, works out the answer and keeps score.
 import { POSITIONS } from './positions.js';
 import { combosOf } from './weights.js';
-import { equity, share } from './equity.js';
+import { equity, share, random } from './equity.js';
 
 export const CLOSE = 10; // a guess this many points out, or fewer, keeps the streak going
 
@@ -39,4 +39,21 @@ export const cleanStats = (value) =>
 export const addGuess = (stats, miss) => {
   const streak = miss <= CLOSE ? stats.streak + 1 : 0;
   return { played: stats.played + 1, missed: stats.missed + miss, streak, best: Math.max(stats.best, streak) };
+};
+
+// Daily five: the same five spots for everyone on a given day.
+export const DAILY = 5;
+
+// The date as this computer sees it, as YYYY-MM-DD.
+export const today = (now = new Date()) =>
+  [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+
+export const dailySpots = (date) => {
+  const next = random(Number(date.replaceAll('-', '')));
+  return Array.from({ length: DAILY }, () => dealSpot(next));
+};
+
+export const shareText = (date, misses) => {
+  const marks = misses.map((miss) => (miss <= CLOSE ? '🟩' : miss <= 20 ? '🟨' : '🟥')).join('');
+  return `Equity daily five ${date}: ${misses.filter((miss) => miss <= CLOSE).length}/${misses.length} ${marks}`;
 };

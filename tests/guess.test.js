@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dealSpot, solve, verdict, cleanStats, addGuess } from '../frontend/util/guess.js';
+import { dealSpot, solve, verdict, cleanStats, addGuess, dailySpots, today, shareText } from '../frontend/util/guess.js';
 import { random } from '../frontend/util/equity.js';
 
 describe('guess the equity', () => {
@@ -34,5 +34,21 @@ describe('guess the equity', () => {
 
   it('names how close a guess was', () => {
     expect([1, 8, 15, 40].map(verdict)).toEqual(['Spot on', 'Close', 'Not far', 'Way off']);
+  });
+});
+
+describe('daily five', () => {
+  it('deals the same spots for the same day and new ones the next', () => {
+    expect(dailySpots('2026-12-29')).toEqual(dailySpots('2026-12-29'));
+    expect(dailySpots('2026-12-30')).not.toEqual(dailySpots('2026-12-29'));
+    expect(dailySpots('2026-12-29')).toHaveLength(5);
+  });
+
+  it('writes the day as the computer sees it', () => {
+    expect(today(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+  });
+
+  it('makes a result line to share', () => {
+    expect(shareText('2026-12-29', [2, 14, 30, 10, 0])).toBe('Equity daily five 2026-12-29: 3/5 🟩🟨🟥🟩🟩');
   });
 });

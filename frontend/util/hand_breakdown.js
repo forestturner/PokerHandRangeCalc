@@ -130,13 +130,17 @@ export const breakdown = (combos, board) => {
 };
 
 // Combos that are in any of the chosen rows, each counted once however many rows it is in.
+// Whether a combo is in any of the chosen rows, made hands or draws.
+export const matches = (hole, board, chosen) =>
+  chosen.has(classify(hole, board)) || draws(hole, board).some((key) => chosen.has(key));
+
 export const union = (combos, board, keys) => {
   const chosen = new Set(keys);
   const hands = {};
   let count = 0;
   if (board.length >= 3 && board.length <= 5) {
     for (const hole of combos) {
-      if (!chosen.has(classify(hole, board)) && !draws(hole, board).some((key) => chosen.has(key))) continue;
+      if (!matches(hole, board, chosen)) continue;
       const hand = handName(hole);
       hands[hand] = (hands[hand] || 0) + (hole.weight ?? 1);
       count += hole.weight ?? 1;
