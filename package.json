@@ -6,7 +6,8 @@
     "start": "webpack serve --mode development",
     "build": "webpack --mode production",
     "test": "vitest run",
-    "lint": "eslint frontend tests webpack.config.js",
+    "check:page": "node scripts/check-page.mjs",
+    "lint": "eslint frontend tests scripts webpack.config.js",
     "format": "prettier --write \"frontend/**/*.{js,jsx,less}\""
   },
   "repository": {
@@ -45,6 +46,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "less": "^4.9.1",
     "less-loader": "^13.1.3",
     "prettier": "^3.10.3",

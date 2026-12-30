@@ -29,8 +29,15 @@ jobs:
     - name: Lint
       run: npm run lint
 
+    # GitHub Pages serves the committed bundle.js, so check it before the build overwrites it.
+    - name: Check the committed page renders
+      run: npm run check:page
+
     - name: Build
       run: npm run build
+
+    - name: Check the freshly built page renders
+      run: npm run check:page
 
     - name: Test
       run: npm test

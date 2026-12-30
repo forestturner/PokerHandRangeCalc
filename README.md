@@ -34,4 +34,5 @@ Other commands:
 npm test         # unit tests
 npm run lint
 npm run build    # writes bundle.js next to index.html
+npm run check:page  # fails if the built page comes up blank
 ```
