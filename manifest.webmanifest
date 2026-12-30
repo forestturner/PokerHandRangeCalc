@@ -1,0 +1,11 @@
+{
+  "name": "Poker Hand Range Calculator",
+  "short_name": "Ranges",
+  "description": "Work out how a poker hand does against an opponent’s range, and see how that range hits the board.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141412",
+  "theme_color": "#1f6f43",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

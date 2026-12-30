@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 // The address bar already holds the spot, so sharing is just copying it.
-const ShareButton = () => {
+const ShareButton = ({ sheet }) => {
   const [message, setMessage] = useState('');
   useEffect(() => {
     if (!message) return undefined;
@@ -21,6 +21,10 @@ const ShareButton = () => {
   return (
     <>
       <span role="status">{message}</span>
+      {sheet && typeof navigator.share === 'function' && (
+        // closing the share sheet without sharing is not an error worth saying
+        <button type="button" onClick={() => navigator.share({ title: document.title, url: window.location.href }).catch(() => {})}>Share</button>
+      )}
       <button type="button" onClick={copy}>Copy link</button>
     </>
   );

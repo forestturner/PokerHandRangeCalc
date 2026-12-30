@@ -43,7 +43,7 @@ const rows = (list, total) => list
   .filter((row) => row.count > 0)
   .map((row) => `- ${row.label}: ${percent(row.count / total)} (${Number(row.count.toFixed(2))})`);
 
-export const summaryText = ({ hands, combos, hero, board, dead, result, breakdown, link, partial = '', dropped = [] }) => {
+export const summaryText = ({ hands, combos, hero, board, dead, result, breakdown, link, partial = '', dropped = [], more = [] }) => {
   const count = (n) => String(Number(n.toFixed(2)));
   const lines = [`Opponent range (${count(combos)} combos, ${percent(combos / 1326)}): ${notation(hands)}`];
   if (partial) lines.push(`Only some of the time: ${partial}`);
@@ -59,6 +59,7 @@ export const summaryText = ({ hands, combos, hero, board, dead, result, breakdow
     const draws = rows(breakdown.draws, breakdown.total);
     if (draws.length) lines.push('Draws:', ...draws);
   }
+  if (more.length) lines.push('', ...more);
   lines.push('', link);
   return lines.join('\n');
 };
@@ -107,4 +108,26 @@ const expand = (part) => {
   if (b && (b.high === b.low || b.high !== a.high || b.suit !== a.suit)) return null;
   const kickers = span(plus ? a.high + 1 : (b || a).low, a.low);
   return (a.suit ? [a.suit] : ['s', 'o']).flatMap((suit) => kickers.map((k) => ORDER[a.high] + ORDER[k] + suit));
+};
+
+// Looser ways of writing hands, turned into ones parseRange already reads. "top" picks the strongest share.
+const WORDS = {
+  pairs: '22+', broadways: 'ATs+, ATo+, KTs+, KTo+, QTs+, QTo+, JTs, JTo',
+  suitedaces: 'A2s+', connectors: 'AKs, KQs, QJs, JTs, T9s, 98s, 87s, 76s, 65s, 54s, 43s, 32s',
+};
+
+export const expandShorthand = (text) => text
+  .replace(/\bsuited aces\b/gi, 'suitedaces')
+  .replace(/\b(pairs|broadways|suitedaces|connectors)\b/gi, (word) => WORDS[word.toLowerCase()])
+  // "Ax", "Kxs", "Qxo": every hand with that card on top
+  .replace(/(^|[\s,;])([AKQJT2-9])x([so]?)(?=$|[\s,;])/gi, (all, before, rank, suit) => {
+    const at = ORDER.indexOf(rank.toUpperCase());
+    if (at === ORDER.length - 1) return all;
+    return `${before}${ORDER[at]}${ORDER[at + 1]}${suit}-${ORDER[at]}2${suit}`;
+  });
+
+// "top 15%" or just "15%" as a share from 0 to 1, or null.
+export const topShare = (text) => {
+  const match = /^\s*(?:top\s*)?(\d{1,2}(?:\.\d+)?)\s*%\s*$/i.exec(text);
+  return match && Number(match[1]) > 0 ? Number(match[1]) / 100 : null;
 };

@@ -67,7 +67,7 @@ const GuessGame = () => {
         <>
           <label className="guess-slider">
             <span>Your guess <b>{guess}%</b></span>
-            <input type="range" min="0" max="100" value={guess} onChange={(e) => setGuess(Number(e.target.value))} />
+            <input type="range" min="0" max="100" value={guess} onKeyDown={(e) => { if (e.key === 'Enter') lockIn(); }} onChange={(e) => setGuess(Number(e.target.value))} />
           </label>
           <button type="button" className="toggle" onClick={lockIn}>Lock it in</button>
         </>

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CardFace } from './CardPicker.jsx';
-import { DAILY, today, dailySpots, shareText, solve, verdict, CLOSE } from '../../util/guess.js';
+import { DAILY, today, dailySpots, shareText, solve, verdict, dayStreak, CLOSE } from '../../util/guess.js';
 import { readStored, writeStored } from '../../util/stored.js';
 import { play } from '../../util/sound.js';
 
@@ -8,14 +8,18 @@ const KEY = 'pokerDaily';
 
 const Cards = ({ cards }) => cards.map((card) => <b className="slot is-filled" key={card}><CardFace card={card} /></b>);
 
-const DailyFive = () => {
-  const [date] = useState(() => today());
+const Day = ({ date }) => {
   const [spots] = useState(() => dailySpots(date));
   // how far out each answer so far was; kept until tomorrow
   const [misses, setMisses] = useState(() => {
     const saved = readStored(KEY, null);
     return saved?.date === date && Array.isArray(saved.misses) ? saved.misses.slice(0, DAILY) : [];
   });
+  const [answers, setAnswers] = useState(() => {
+    const saved = readStored(KEY, null);
+    return saved?.date === date && Array.isArray(saved.answers) ? saved.answers : [];
+  });
+  const [days, setDays] = useState(() => readStored('pokerDailyDays', {}));
   const [guess, setGuess] = useState(50);
   const [shown, setShown] = useState(null); // the answer to the spot just played
   const [copied, setCopied] = useState('');
@@ -28,8 +32,15 @@ const DailyFive = () => {
     const actual = solve(spot);
     const miss = Math.abs(actual - guess);
     const next = [...misses, miss];
-    writeStored(KEY, { date, misses: next });
+    const record = [...answers, { guess, actual }];
+    writeStored(KEY, { date, misses: next, answers: record });
     setMisses(next);
+    setAnswers(record);
+    if (next.length >= DAILY) {
+      const played = { ...days, [date]: next.filter((one) => one <= CLOSE).length };
+      writeStored('pokerDailyDays', played);
+      setDays(played);
+    }
     setShown({ actual, miss, guess });
     play(miss <= CLOSE ? 'win' : 'miss');
   };
@@ -38,9 +49,11 @@ const DailyFive = () => {
     setGuess(50);
     play('card');
   };
+  const result = shareText(date, misses, window.location.href.split('#')[0]);
+  const streak = dayStreak(days, date);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(shareText(date, misses));
+      await navigator.clipboard.writeText(result);
       setCopied('Copied');
     } catch {
       setCopied('Select the line above and copy it');
@@ -53,7 +66,7 @@ const DailyFive = () => {
         <h2>Daily five</h2>
         <span className="guess-streak">{date}</span>
       </div>
-      <p className="dots" aria-label={`${misses.length} of ${DAILY} played`}>
+      <p className="dots" role="img" aria-label={`${misses.length} of ${DAILY} played`}>
         {Array.from({ length: DAILY }, (_, i) => (
           <i key={i} className={misses[i] === undefined ? '' : misses[i] <= CLOSE ? 'is-hit' : 'is-miss'} />
         ))}
@@ -61,9 +74,21 @@ const DailyFive = () => {
       {done ? (
         <>
           <p className="guess-verdict">{misses.filter((miss) => miss <= CLOSE).length} of {DAILY} close</p>
-          <p className="daily-share">{shareText(date, misses)}</p>
+          <p className="daily-share">{result}</p>
           <button type="button" className="toggle" onClick={copy}>Copy result</button> <span role="status">{copied}</span>
-          <p className="text-note">Five new spots tomorrow.</p>
+          {answers.length === DAILY && (
+            <ol className="daily-review">
+              {spots.map((played, i) => (
+                <li key={i} className={misses[i] <= CLOSE ? 'is-hit' : 'is-miss'}>
+                  <Cards cards={played.hero} />
+                  <span className="daily-board">{played.board.length ? <Cards cards={played.board} /> : 'preflop'}</span>
+                  <span>vs {played.seat.name}</span>
+                  <b>{answers[i].guess}% → {Math.round(answers[i].actual)}%</b>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="text-note">{streak > 1 ? `${streak} days in a row. ` : ''}Five new spots tomorrow.</p>
         </>
       ) : (
         <>
@@ -86,7 +111,7 @@ const DailyFive = () => {
             <>
               <label className="guess-slider">
                 <span>Your guess <b>{guess}%</b></span>
-                <input type="range" min="0" max="100" value={guess} onChange={(e) => setGuess(Number(e.target.value))} />
+                <input type="range" min="0" max="100" value={guess} onKeyDown={(e) => { if (e.key === 'Enter') lockIn(); }} onChange={(e) => setGuess(Number(e.target.value))} />
               </label>
               <button type="button" className="toggle" onClick={lockIn}>Lock it in</button>
             </>
@@ -95,6 +120,21 @@ const DailyFive = () => {
       )}
     </section>
   );
+};
+
+// A tab left open overnight moves to the new day when you come back to it.
+const DailyFive = () => {
+  const [date, setDate] = useState(() => today());
+  useEffect(() => {
+    const look = () => setDate(today());
+    document.addEventListener('visibilitychange', look);
+    window.addEventListener('focus', look);
+    return () => {
+      document.removeEventListener('visibilitychange', look);
+      window.removeEventListener('focus', look);
+    };
+  }, []);
+  return <Day key={date} date={date} />;
 };
 
 export default DailyFive;

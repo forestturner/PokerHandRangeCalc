@@ -18,7 +18,8 @@ const HandPaste = ({ onRead }) => {
       <div className="panel-head"><h2>Paste a hand</h2></div>
       <form onSubmit={read}>
         <textarea aria-label="Hand history or cards" rows="2" value={text} spellCheck={false}
-          placeholder="A hand history, or: As Kd  Kh 8h 4c" onChange={(e) => setText(e.target.value)} />
+          placeholder="A hand history, or: As Kd  Kh 8h 4c" onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) read(e); }} />
         <button type="submit" className="toggle" disabled={!text.trim()}>Set the cards</button>
       </form>
       {problem && <p className="type-problem" role="alert">{problem}</p>}

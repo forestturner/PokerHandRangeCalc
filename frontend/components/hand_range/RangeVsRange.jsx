@@ -11,7 +11,8 @@ import { pinnedRange } from '../../util/compare.js';
 import { rangeEquity } from '../../util/matchups.js';
 import { notation } from '../../util/summary.js';
 import { formatCount, rangeSize } from '../../util/weights.js';
-import { union, TOP_PAIR_OR_BETTER, ANY_DRAW } from '../../util/hand_breakdown.js';
+import { union, breakdown, TOP_PAIR_OR_BETTER, ANY_DRAW } from '../../util/hand_breakdown.js';
+import { strengths, overlap } from '../../util/board_read.js';
 
 const KEY = 'pokerMyRange';
 const percent = (share) => `${(share * 100).toFixed(1)}%`;
@@ -28,7 +29,7 @@ const gridFor = (range) => {
 const weight = (combos) => combos.reduce((sum, combo) => sum + (combo.weight ?? 1), 0);
 
 // "theirs" is the main grid's range as link text, with its partial hands and left-out combos.
-const RangeVsRange = ({ theirs, extras, board, dead }) => {
+const RangeVsRange = ({ theirs, extras, board, dead, onSwap, advantage }) => {
   const [range, setRange] = useState(() => readStored(KEY, ''));
   // The grid changes its tiles in place, so a fresh one is made each time the range changes.
   const mine = useMemo(() => gridFor(range), [range]);
@@ -44,6 +45,12 @@ const RangeVsRange = ({ theirs, extras, board, dead }) => {
     changed();
   };
 
+  const handsOfTheirs = () => gridFor(theirs).grid.flat().filter((tile) => tile.selected).map((tile) => tile.string);
+  const swap = () => {
+    const next = handsOfTheirs();
+    onSwap(hands);
+    setHands(next);
+  };
   const details = JSON.stringify(extras);
   const table = useMemo(() => [...board, ...dead], [board, dead]);
   const myCombos = useMemo(() => pinnedRange(range, table).combos, [range, table]);
@@ -62,6 +69,9 @@ const RangeVsRange = ({ theirs, extras, board, dead }) => {
     ? [['Top pair or better', TOP_PAIR_OR_BETTER], ...(board.length < 5 ? [['Any draw', ANY_DRAW]] : [])]
     : [];
   const part = (combos, keys) => (combos.length ? union(combos, board, keys).count / weight(combos) : 0);
+  const compare = advantage && rows.length > 0 && myCombos.length > 0 && theirCombos.length > 0
+    ? [myCombos, theirCombos].map((combos) => { const { made, total } = breakdown(combos, board); return strengths(made, total); })
+    : null;
 
   return (
     <section className="panel versus" aria-live="polite">
@@ -89,10 +99,35 @@ const RangeVsRange = ({ theirs, extras, board, dead }) => {
           )}
         </>
       )}
+      {compare && (
+        <div className="advantage">
+          <table className="versus-table">
+            <thead><tr><th scope="col">Strength</th><th>You</th><th>Them</th></tr></thead>
+            <tbody>
+              {compare[0].map((mineRow, i) => (
+                <tr key={mineRow.key}>
+                  <th scope="row">{mineRow.label}</th>
+                  <td className={mineRow.share > compare[1][i].share ? 'more' : undefined}>{percent(mineRow.share)}</td>
+                  <td className={compare[1][i].share > mineRow.share ? 'more' : undefined}>{percent(compare[1][i].share)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-note">
+            {compare[0][0].share > compare[1][0].share ? 'You have more of the very strong hands.'
+              : compare[1][0].share > compare[0][0].share ? 'They have more of the very strong hands.' : 'Neither has more very strong hands.'}
+            {' '}{overlap(myCombos, theirCombos)} combos are in both ranges.
+          </p>
+        </div>
+      )}
       <div className="panel-head versus-head">
         <h3>Your range</h3>
         <span className="versus-size">{formatCount(rangeSize(hands))} combos</span>
         <button type="button" className="link-button" disabled={!hands.length} onClick={() => setHands([])}>Clear</button>
+      </div>
+      <div className="quick-sets">
+        <button type="button" disabled={!theirs} onClick={() => setHands(handsOfTheirs())}>Copy theirs</button>
+        <button type="button" disabled={!theirs || !hands.length} onClick={swap}>Swap the two</button>
       </div>
       <Positions label="Start from" current={new Set(hands)} onPick={setHands} />
       <OpponentGrid opponentGrid={mine} updateOGrid={changed} />

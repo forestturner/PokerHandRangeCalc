@@ -1,5 +1,5 @@
 // Ways of looking at a range and a board, for the study options.
-import { classify, draws, handName, MADE_HANDS } from './hand_breakdown.js';
+import { classify, handName, MADE_HANDS } from './hand_breakdown.js';
 import { score, toInt } from './equity.js';
 import { combosOf, comboKey } from './weights.js';
 
@@ -16,35 +16,6 @@ export const allCombos = (hands, table, weights = {}, dropped = []) => {
       const weight = (weights[hand] ?? 100) / 100;
       return weight === 1 ? combo : Object.assign(combo, { weight });
     }));
-};
-
-// Five plain groups by strength; every combo is in exactly one.
-export const BUCKETS = [
-  ['strong', 'Two pair or better'],
-  ['top', 'Top pair or overpair'],
-  ['pair', 'Weaker pair'],
-  ['draw', 'Draw with no pair'],
-  ['air', 'Nothing'],
-];
-const STRONG = new Set(MADE_HANDS.slice(0, MADE_HANDS.findIndex(([key]) => key === 'two-pair') + 1).map(([key]) => key));
-const PAIRS = new Set(['middle-pair', 'bottom-pair', 'underpair']);
-
-export const bucketOf = (combo, board) => {
-  const made = classify(combo, board);
-  if (STRONG.has(made)) return 'strong';
-  if (made === 'overpair' || made === 'top-pair') return 'top';
-  if (PAIRS.has(made)) return 'pair';
-  return draws(combo, board).length ? 'draw' : 'air';
-};
-
-export const buckets = (combos, board) => {
-  const counts = Object.fromEntries(BUCKETS.map(([key]) => [key, 0]));
-  let total = 0;
-  for (const combo of combos) {
-    counts[bucketOf(combo, board)] += weightOf(combo);
-    total += weightOf(combo);
-  }
-  return { total, counts };
 };
 
 // A few words about what kind of board this is.
@@ -67,6 +38,9 @@ export const texture = (board) => {
   const straight = Array.from({ length: 10 }, (_, i) => i - 1)
     .some((low) => [0, 1, 2, 3, 4].filter((step) => set.has(low + step)).length >= 3);
   if (straight) tags.push('Straight possible');
+  if (ranks.every((rank) => rank >= RANKS.indexOf('T'))) tags.push('All broadway');
+  else if (high <= RANKS.indexOf('9')) tags.push('Low board');
+  if (same === 1 && ranks.includes(RANKS.indexOf('A'))) tags.push('Ace on board');
   tags.push(suited >= 3 || straight ? 'Wet' : suited === 2 && board.length < 5 ? 'Some draws' : 'Dry');
   return tags;
 };
@@ -98,11 +72,16 @@ export const blockers = (hero, combos, board) => {
   let total = 0;
   let removed = 0;
   const rows = {};
+  const lost = {};
   for (const combo of combos) {
     const weight = weightOf(combo);
     const gone = combo.some((card) => hero.includes(card));
     total += weight;
-    if (gone) removed += weight;
+    if (gone) {
+      removed += weight;
+      const hand = handName(combo);
+      lost[hand] = (lost[hand] || 0) + weight;
+    }
     if (board.length < 3 || board.length > 5) continue;
     const key = classify(combo, board);
     const row = rows[key] || (rows[key] = { before: 0, after: 0 });
@@ -112,6 +91,7 @@ export const blockers = (hero, combos, board) => {
   if (!total) return null;
   return {
     total, removed,
+    hands: Object.entries(lost).sort((a, b) => b[1] - a[1]),
     rows: MADE_HANDS.filter(([key]) => rows[key] && rows[key].after < rows[key].before)
       .map(([key, label]) => ({ key, label, ...rows[key] })),
   };

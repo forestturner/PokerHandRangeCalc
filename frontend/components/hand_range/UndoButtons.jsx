@@ -5,7 +5,7 @@ const UndoButtons = ({ canUndo, canRedo, onUndo, onRedo }) => {
     const onKey = (e) => {
       const key = e.key.toLowerCase();
       // Text boxes keep their own undo.
-      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.target.matches?.('input[type="text"], input:not([type]), textarea')) return;
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.target.matches?.('input:not([type="range"], [type="checkbox"]), textarea')) return;
       if (key === 'z' && !e.shiftKey) onUndo();
       else if (key === 'z' || key === 'y') onRedo();
       else return;

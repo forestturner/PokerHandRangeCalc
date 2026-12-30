@@ -30,6 +30,7 @@ const Rows = ({ rows, total, others, otherTotal, focus, onFocus, chosen, onChoos
         return (
           <React.Fragment key={row.key}>
             <button type="button" className={others ? 'result-row is-compare' : 'result-row'} onClick={press}
+              aria-label={`${row.label}: ${percent.toFixed(1)}%, ${formatCount(row.count)} combos${others ? `. Pinned: ${percentOf(row.other.count, otherTotal).toFixed(1)}%` : ''}`}
               aria-expanded={chosen ? undefined : open} aria-pressed={chosen ? ticked : undefined}>
               <span className="result-label">{chosen && <i className="tick" aria-hidden="true" />}{row.label}</span>
               {others ? (
@@ -72,7 +73,7 @@ const hint = (total, board) => {
   return `${formatCount(total)} combos selected. Pick 3 to 5 board cards to see how they hit.`;
 };
 
-const Results = ({ breakdown, board, dead, hero, combos, size, pinned, onPin, chosen, onChoose, focus, onFocus, summary, spot, onKeep, note }) => {
+const Results = ({ breakdown, board, dead, hero, combos, size, pinned, onPin, chosen, onChoose, focus, onFocus, summary, spot, onKeep, note, extra }) => {
   const { total, made, draws } = breakdown;
   const [writing, setWriting] = useState(false);
   const other = useMemo(() => {
@@ -112,6 +113,7 @@ const Results = ({ breakdown, board, dead, hero, combos, size, pinned, onPin, ch
         </button>
       </div>
       {writing && <TextSummary build={summary} spot={spot} />}
+      {extra}
       {note && <p className="narrow-note" role="status">{note}</p>}
       {other && <CompareKey hero={hero} board={board} dead={dead} combos={combos} size={size} pinned={other} />}
       {!hasRows ? (

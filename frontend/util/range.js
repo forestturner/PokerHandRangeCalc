@@ -52,3 +52,14 @@ export const handFacts = (tiles, hand) => {
     of: tiles.length,
   };
 };
+
+// More sets, for the option that adds them.
+const PREMIUM = new Set(['AA', 'KK', 'QQ', 'JJ', 'TT', 'AKs', 'AQs', 'AKo']);
+export const MORE_SETS = [
+  ['Premium', (hand) => PREMIUM.has(hand)],
+  ['Small pairs', (hand) => hand.length === 2 && ORDER.indexOf(hand[0]) >= ORDER.indexOf('6')],
+  ['Any ace', (hand) => hand[0] === 'A'],
+  ['Suited kings', (hand) => hand[0] === 'K' && hand[2] === 's'],
+  ['Offsuit broadways', (hand) => hand[2] === 'o' && isBroadway(hand[0]) && isBroadway(hand[1])],
+  ['All suited', (hand) => hand[2] === 's'],
+];

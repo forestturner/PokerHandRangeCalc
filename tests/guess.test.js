@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dealSpot, solve, verdict, cleanStats, addGuess, dailySpots, today, shareText } from '../frontend/util/guess.js';
+import { dealSpot, solve, verdict, cleanStats, addGuess, dailySpots, today, shareText, dayStreak } from '../frontend/util/guess.js';
 import { random } from '../frontend/util/equity.js';
 
 describe('guess the equity', () => {
@@ -50,5 +50,12 @@ describe('daily five', () => {
 
   it('makes a result line to share', () => {
     expect(shareText('2026-12-29', [2, 14, 30, 10, 0])).toBe('Equity daily five 2026-12-29: 3/5 🟩🟨🟥🟩🟩');
+  });
+});
+
+describe('days in a row', () => {
+  it('counts back across a month end and stops at a gap', () => {
+    expect(dayStreak({ '2026-03-01': 3, '2026-02-28': 1, '2026-02-26': 5 }, '2026-03-01')).toBe(2);
+    expect(dayStreak({}, '2026-03-01')).toBe(0);
   });
 });

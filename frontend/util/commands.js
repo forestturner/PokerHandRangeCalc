@@ -1,9 +1,9 @@
-// Finds commands by the words typed: every word must be in the name. Names that start with what
-// was typed come first, and otherwise the list keeps its order.
+// Finds commands by the words typed: every word must be in the name, or in the extra words a
+// command may carry third. Names that start with what was typed come first.
 export const findCommands = (commands, query) => {
   const text = query.trim().toLowerCase();
   const words = text.split(/\s+/).filter(Boolean);
-  const found = commands.filter(([name]) => words.every((word) => name.toLowerCase().includes(word)));
+  const found = commands.filter(([name, , also = '']) => words.every((word) => `${name} ${also}`.toLowerCase().includes(word)));
   const first = found.filter(([name]) => name.toLowerCase().startsWith(text));
   return [...first, ...found.filter((command) => !first.includes(command))];
 };
@@ -15,6 +15,7 @@ export const SHORTCUTS = [
   ['x', 'X', 'Clear cards', 'Clear the cards'],
   ['e', 'E', 'Try an example', 'Load the example'],
   ['t', 'T', ' theme', 'Switch light and dark'],
+  ['o', 'O', 'Open options', 'Open the options'],
   ...[1, 2, 3, 4, 5, 6].map((n) => [String(n), String(n), `seat ${n}`, ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB call'][n - 1] + ' range']),
 ];
 

@@ -6,6 +6,7 @@ const RangeSlider = ({ value, label, onChange }) => (
       type="range"
       className="range-input"
       aria-label="Top percentage of hands"
+      aria-valuetext={`${Number(value.toFixed(1))}% of hands`}
       min={0}
       max={100}
       step={.5}

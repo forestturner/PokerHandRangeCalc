@@ -10,6 +10,7 @@ export const readStored = (key, fallback) => {
 export const writeStored = (key, value) => {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event('pokerstored')); // for anything showing what is kept
   } catch {
     // Storage is switched off: the value lasts until the page is closed.
   }

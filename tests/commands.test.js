@@ -27,3 +27,8 @@ describe('option groups', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 });
+
+it('also searches the extra words a command carries', () => {
+  const commands = [['Range for BTN (40%)', () => {}, 'Button open position'], ['Random flop', () => {}]];
+  expect(findCommands(commands, 'button')).toEqual([commands[0]]);
+});

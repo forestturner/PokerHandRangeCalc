@@ -2,6 +2,7 @@ import React from 'react';
 import { CardFace } from './CardPicker.jsx';
 import Tween from './Tween.jsx';
 import PotOdds from './PotOdds.jsx';
+import { verdictWords } from '../../util/board_read.js';
 
 const percent = (share) => `${(share * 100).toFixed(1)}%`;
 
@@ -14,7 +15,7 @@ const Extremes = ({ title, entries }) => (
   </p>
 );
 
-const Equity = ({ hero, combos, result, next, showNext, onShowNext, street, odds }) => {
+const Equity = ({ hero, combos, result, next, showNext, onShowNext, street, odds, verdict }) => {
   if (!hero.length) return null;
 
   let hint = null;
@@ -40,6 +41,7 @@ const Equity = ({ hero, combos, result, next, showNext, onShowNext, street, odds
             Win {percent(result.win)} · Tie {percent(result.tie)} · Lose {percent(result.lose)}
             <span>{result.exact ? 'exact' : 'simulated, within about 0.3%'}</span>
           </p>
+          {verdict && <p className="verdict">{verdictWords(result.win + result.tie / 2)}</p>}
           {odds && <PotOdds equity={result.win + result.tie / 2} />}
           {onShowNext && (
             <button type="button" className="toggle" aria-pressed={showNext} onClick={() => onShowNext(!showNext)}>

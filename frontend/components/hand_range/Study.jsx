@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { CardFace } from './CardPicker.jsx';
-import { BUCKETS, buckets, texture, standing, blockers } from '../../util/study.js';
+import { texture, standing, blockers } from '../../util/study.js';
 import { formatCount } from '../../util/weights.js';
 
 const percent = (part, whole) => `${(whole ? (part / whole) * 100 : 0).toFixed(1)}%`;
@@ -13,29 +13,6 @@ const Texture = ({ board }) => (
     )}
   </div>
 );
-
-const Buckets = ({ combos, board }) => {
-  const data = useMemo(() => (board.length >= 3 && board.length <= 5 ? buckets(combos, board) : null), [combos, board]);
-  return (
-    <div className="study-part">
-      <h3>Strength of their range</h3>
-      {!data || !data.total ? <p className="results-hint">Needs a range and a flop.</p> : (
-        <>
-          <div className="bucket-bar" aria-hidden="true">
-            {BUCKETS.filter(([key]) => data.counts[key]).map(([key]) => (
-              <i key={key} className={`bucket-${key}`} style={{ flexGrow: data.counts[key] }} />
-            ))}
-          </div>
-          <ul className="bucket-list">
-            {BUCKETS.map(([key, name]) => (
-              <li key={key}><i className={`bucket-${key}`} />{name}<b>{percent(data.counts[key], data.total)}</b></li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
-  );
-};
 
 const Standing = ({ hero, combos, board }) => {
   const data = useMemo(() => standing(hero, combos, board), [hero, combos, board]);
@@ -50,6 +27,7 @@ const Standing = ({ hero, combos, board }) => {
           </p>
           {data.hands.length > 0 && (
             <p className="tags">
+              <em>They beat you with</em>
               {data.hands.slice(0, 12).map(([hand, count]) => <span key={hand}>{hand} <small>×{formatCount(count)}</small></span>)}
               {data.hands.length > 12 && <span>+{data.hands.length - 12} more</span>}
             </p>
@@ -78,6 +56,12 @@ const Blockers = ({ hero, combos, board }) => {
               ))}
             </ul>
           )}
+          {data.hands.length > 0 && (
+            <p className="tags">
+              <em>Fewer combos of</em>
+              {data.hands.slice(0, 12).map(([hand, count]) => <span key={hand}>{hand} <small>−{formatCount(count)}</small></span>)}
+            </p>
+          )}
         </>
       )}
     </div>
@@ -89,7 +73,6 @@ const Study = ({ options, hero, combos, every, board }) => (
   <section className="panel study">
     <div className="panel-head"><h2>Study</h2></div>
     {options.texture && <Texture board={board} />}
-    {options.buckets && <Buckets combos={combos} board={board} />}
     {options.ahead && <Standing hero={hero} combos={combos} board={board} />}
     {options.blockers && <Blockers hero={hero} combos={every} board={board} />}
   </section>

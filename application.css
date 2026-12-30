@@ -359,3 +359,23 @@ button.result-row[aria-expanded="true"] .result-bar { background: var(--hit); }
   .toolbar { order: -2; }
   .start { order: -1; }
 }
+
+/* Windows high contrast and the like drop background colours, so say what is picked another way. */
+@media (forced-colors: active) {
+  .tile.selected, .card.on-board, .card.on-hero, .card.on-dead,
+  button[aria-pressed="true"], button[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .card.on-board *, .card.on-hero * { color: HighlightText; }
+  .result-bar, .equity-win { forced-color-adjust: none; background: Highlight; }
+  .equity-tie { forced-color-adjust: none; background: GrayText; }
+  .result-track, .equity-bar { border: 1px solid CanvasText; }
+}
+
+/* On paper: dark on white, no controls, nothing cut off. */
+@media print {
+  :root { --page: #fff; --panel: #fff; --text: #000; --muted: #333; color-scheme: light; }
+  .toolbar, .quick-sets, .range-slider, .saved, .mode, .modes { display: none !important; }
+  .layout { display: block; }
+  .range-panel { position: static !important; max-height: none !important; overflow: visible !important; }
+  .panel { break-inside: avoid; margin-bottom: 10px; }
+  .tile, .card, .result-bar, .equity-bar span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

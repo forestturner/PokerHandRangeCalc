@@ -10,3 +10,12 @@ export const advice = (equity, bet, margin = 0.005) => {
   if (Math.abs(equity - price) <= margin) return 'even';
   return equity > price ? 'call' : 'fold';
 };
+
+// "Getting 3 to 1": what you stand to win for each one you put in.
+export const ratio = (bet) => (bet > 0 ? (1 + bet) / bet : 0);
+
+// What calling is worth on average, in the same units as the pot and the bet.
+export const value = (equity, bet, pot = 1) => equity * (pot + 2 * bet) - bet;
+
+// When the price is wrong now, how much more you would have to win on later streets.
+export const implied = (equity, bet, pot = 1) => (equity > 0 ? Math.max(0, bet / equity - pot - 2 * bet) : Infinity);

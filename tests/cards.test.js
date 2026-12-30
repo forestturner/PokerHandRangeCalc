@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCards, addCards, randomFlop } from '../frontend/util/cards';
+import { parseCards, addCards, randomFlop, cardName, handWords } from '../frontend/util/cards';
 
 const empty = { hero: [], board: [], dead: [] };
 
@@ -30,5 +30,14 @@ describe('random flop', () => {
       expect(parseCards(flop.join(' ')).cards).toEqual(flop);
     }
     expect(randomFlop([], () => 0)).toEqual(['As', 'Ah', 'Ad']);
+  });
+});
+
+describe('cards in words', () => {
+  it('names a card and a kind of hand', () => {
+    expect(cardName('Th')).toBe('10 of hearts');
+    expect(handWords('AKs')).toBe('AK suited');
+    expect(handWords('AKo')).toBe('AK offsuit');
+    expect(handWords('TT')).toBe('pair of 10s');
   });
 });

@@ -3,6 +3,8 @@ let context = null;
 let noise = null;
 let listening = false;
 let last = 0;
+let level = 1;
+export const setVolume = (name) => { level = { quiet: 0.35, loud: 2.4 }[name] ?? 1; };
 
 const audio = () => {
   const Context = window.AudioContext || window.webkitAudioContext;
@@ -20,7 +22,7 @@ const audio = () => {
 // A level that starts at "peak" and dies away over "length" seconds.
 const envelope = (ctx, at, peak, length) => {
   const gain = ctx.createGain();
-  gain.gain.setValueAtTime(peak, at);
+  gain.gain.setValueAtTime(peak * level, at);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
   gain.connect(ctx.destination);
   return gain;

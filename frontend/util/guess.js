@@ -53,7 +53,15 @@ export const dailySpots = (date) => {
   return Array.from({ length: DAILY }, () => dealSpot(next));
 };
 
-export const shareText = (date, misses) => {
+export const shareText = (date, misses, link = '') => {
   const marks = misses.map((miss) => (miss <= CLOSE ? '🟩' : miss <= 20 ? '🟨' : '🟥')).join('');
-  return `Equity daily five ${date}: ${misses.filter((miss) => miss <= CLOSE).length}/${misses.length} ${marks}`;
+  return `Equity daily five ${date}: ${misses.filter((miss) => miss <= CLOSE).length}/${misses.length} ${marks}${link && `\n${link}`}`;
+};
+
+// Days played in a row, counting back from "date". "days" is keyed by YYYY-MM-DD.
+export const dayStreak = (days, date) => {
+  const [year, month, day] = date.split('-').map(Number);
+  let streak = 0;
+  while (today(new Date(year, month - 1, day - streak)) in days) streak += 1;
+  return streak;
 };

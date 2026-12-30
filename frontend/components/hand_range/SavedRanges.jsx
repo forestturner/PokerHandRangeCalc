@@ -53,7 +53,7 @@ const SavedRanges = ({ current, extras = {}, onLoad }) => {
         <form onSubmit={save} onKeyDown={(e) => { if (e.key === 'Escape') setName(null); }}>
           <input autoFocus aria-label="Name for this range" placeholder="e.g. Button open" maxLength={30}
             value={name} onChange={(e) => setName(e.target.value)} />
-          <button type="submit" disabled={!name.trim() || !current}>Save</button>
+          <button type="submit" disabled={!name.trim() || !current}>{list.some((entry) => entry.name === name.trim()) ? 'Replace' : 'Save'}</button>
           <button type="button" className="link-button" onClick={() => setName(null)}>Cancel</button>
         </form>
       )}

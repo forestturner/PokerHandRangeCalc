@@ -40,3 +40,9 @@ export const randomFlop = (used, random = Math.random) => {
   const left = [...RANKS].flatMap((rank) => [...SUITS].map((suit) => rank + suit)).filter((card) => !used.includes(card));
   return [0, 1, 2].map(() => left.splice(Math.floor(random() * left.length), 1)[0]);
 };
+
+// Cards and hands in words, for screen readers: "A of spades", "AK suited".
+const SUIT_WORDS = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
+export const cardName = (card) => `${card[0] === 'T' ? '10' : card[0]} of ${SUIT_WORDS[card[1]]}`;
+export const handWords = (hand) =>
+  (hand.length === 2 ? `pair of ${hand[0] === 'T' ? '10' : hand[0]}s` : `${hand.slice(0, 2)} ${hand[2] === 's' ? 'suited' : 'offsuit'}`);

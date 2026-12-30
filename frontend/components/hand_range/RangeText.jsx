@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { parseRange } from '../../util/summary.js';
+import { parseRange, expandShorthand, topShare } from '../../util/summary.js';
 
 // Makes the box as tall as what is in it; the stylesheet stops it at three lines.
 const fit = (box) => {
@@ -9,7 +9,7 @@ const fit = (box) => {
 };
 
 // The range written out. Edit or paste, then press Enter or move on to apply it.
-const RangeText = ({ value, onApply, id = 'range-text', label = 'Range as text' }) => {
+const RangeText = ({ value, onApply, onTop, loose, id = 'range-text', label = 'Range as text' }) => {
   const [draft, setDraft] = useState(null); // what is being typed, or null when showing the range
   const [problem, setProblem] = useState('');
   const box = useRef(null);
@@ -22,7 +22,12 @@ const RangeText = ({ value, onApply, id = 'range-text', label = 'Range as text' 
 
   const apply = () => {
     if (draft === null || draft === value) return setDraft(null);
-    const { hands, bad } = parseRange(draft);
+    if (loose && onTop && topShare(draft) !== null) {
+      setDraft(null);
+      setProblem('');
+      return onTop(Math.round(topShare(draft) * 100));
+    }
+    const { hands, bad } = parseRange(loose ? expandShorthand(draft) : draft);
     // Nothing changes until all of it can be read, so a typo never loses part of a range.
     if (bad.length) return setProblem(`Not understood: ${bad.join(', ')}. Write hands like 88+, ATs+, A5s-A2s, KQo.`);
     setDraft(null);
@@ -38,7 +43,7 @@ const RangeText = ({ value, onApply, id = 'range-text', label = 'Range as text' 
     <div className="range-text">
       <label htmlFor={id}>As text</label>
       <textarea id={id} ref={box} aria-label={label} rows={1} spellCheck={false} autoCapitalize="off" autoComplete="off"
-        placeholder="Type or paste, like 88+, ATs+, KQo" value={draft ?? value}
+        placeholder={loose ? 'Try 88+, Ax, pairs, broadways or top 15%' : 'Type or paste, like 88+, ATs+, KQo'} value={draft ?? value}
         onFocus={() => setDraft((text) => text ?? value)}
         onChange={(e) => { setDraft(e.target.value); setProblem(''); }}
         onBlur={apply}

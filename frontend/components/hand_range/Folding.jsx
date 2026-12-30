@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-const TITLES = '.panel > .panel-head > h2';
+// Not the boxes that open over the page.
+const TITLES = '.layout .panel:not(.palette) > .panel-head > h2';
 
 // Makes every panel title a switch that folds its panel away. Puts everything back when removed.
 const Folding = () => {

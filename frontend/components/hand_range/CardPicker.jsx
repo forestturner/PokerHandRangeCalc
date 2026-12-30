@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { LIMIT, parseCards, addCards, randomFlop } from '../../util/cards.js';
+import { LIMIT, parseCards, addCards, randomFlop, cardName } from '../../util/cards.js';
 import useArrowKeys from './useArrowKeys.js';
+import CardTools from './CardTools.jsx';
 
 const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
 const SUITS = [['s', '♠', 'spades'], ['h', '♥', 'hearts'], ['d', '♦', 'diamonds'], ['c', '♣', 'clubs']];
@@ -23,7 +24,7 @@ const Slots = ({ title, labels, cards, onRemove }) => (
           key={i}
           className={cards[i] ? 'slot is-filled' : 'slot'}
           disabled={!cards[i]}
-          aria-label={cards[i] ? `Remove ${cards[i]} from ${title.toLowerCase()}` : `${title} ${label}: empty`}
+          aria-label={cards[i] ? `Remove ${cardName(cards[i])} from ${title.toLowerCase()}` : `${title} ${label}: empty`}
           onClick={() => onRemove(cards[i])}
         >
           {cards[i] ? <CardFace card={cards[i]} /> : <small>{label}</small>}
@@ -41,7 +42,7 @@ const heat = (value, now, widest) => {
   return { '--pole': change > 0 ? 'var(--up)' : 'var(--down)', '--strength': `${strength}%` };
 };
 
-const CardPicker = ({ hero, board, dead, onChange, next, now }) => {
+const CardPicker = ({ hero, board, dead, onChange, next, now, tools }) => {
   const [mode, setMode] = useState('board');
   const [typed, setTyped] = useState('');
   const [problem, setProblem] = useState('');
@@ -107,6 +108,7 @@ const CardPicker = ({ hero, board, dead, onChange, next, now }) => {
         </form>
       </div>
       {problem && <p className="type-problem" role="alert">{problem}</p>}
+      {tools && <CardTools hero={hero} board={board} dead={dead} onChange={onChange} />}
 
       <div className={next ? 'deck is-heat' : 'deck'} role="group" aria-label="Deck. Arrow keys move, Space picks." {...keys.container}>
         {SUITS.map(([suit, symbol, name], row) => RANKS.map((rank, column) => {
