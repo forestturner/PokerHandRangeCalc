@@ -3,7 +3,7 @@ const RANKS = '23456789TJQKA';
 const SUITS = 'shdc';
 const EXACT_LIMIT = 150000;
 
-const toInt = (card) => RANKS.indexOf(card[0]) * 4 + SUITS.indexOf(card[1]);
+export const toInt = (card) => RANKS.indexOf(card[0]) * 4 + SUITS.indexOf(card[1]);
 
 // Highest card of a straight in a 13-bit rank mask, or -1. The ace also plays low.
 const straightHigh = (mask) => {
@@ -81,7 +81,7 @@ export const score = (cards) => {
 };
 
 // A small seeded generator, so the same spot always shows the same number.
-const random = (seed) => () => {
+export const random = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -105,19 +105,43 @@ export const nextCards = (hero, combos, board, dead = []) => {
   return DECK.filter((card) => !used.has(card));
 };
 
+// Picks a position at random, each as often as its weight says.
+export const picker = (weights, next) => {
+  if (weights.every((weight) => weight === weights[0])) return () => Math.floor(next() * weights.length);
+  const sums = [];
+  weights.reduce((sum, weight) => { sums.push(sum + weight); return sum + weight; }, 0);
+  return () => {
+    const at = next() * sums[sums.length - 1];
+    let low = 0, high = sums.length - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (sums[middle] > at) high = middle;
+      else low = middle + 1;
+    }
+    return low;
+  };
+};
+
 // Every case is counted when there are few enough; otherwise it is simulated.
 export const equity = (hero, combos, board, dead = [], samples = 100000) => {
   const gone = new Set([...hero, ...board, ...dead].map(toInt));
   const deck = [];
   for (let card = 0; card < 52; card++) if (!gone.has(card)) deck.push(card);
-  const villains = combos.map((combo) => combo.map(toInt)).filter(([a, b]) => !gone.has(a) && !gone.has(b));
+  const villains = [];
+  const weights = [];
+  for (const combo of combos) {
+    const [a, b] = combo.map(toInt);
+    if (gone.has(a) || gone.has(b)) continue;
+    villains.push([a, b]);
+    weights.push(combo.weight ?? 1);
+  }
   if (hero.length !== 2 || villains.length === 0) return null;
 
   const need = 5 - board.length;
   const mine = [...hero, ...board].map(toInt);
   const theirs = [0, 0, ...board.map(toInt)];
-  let win = 0, tie = 0, total = 0;
-  const showdown = (villain, runout) => {
+  let win = 0, tie = 0, total = 0, cases = 0;
+  const showdown = (villain, runout, weight = 1) => {
     theirs[0] = villain[0];
     theirs[1] = villain[1];
     for (let i = 0; i < need; i++) {
@@ -126,18 +150,19 @@ export const equity = (hero, combos, board, dead = [], samples = 100000) => {
     }
     const a = score(mine);
     const b = score(theirs);
-    if (a > b) win++;
-    else if (a === b) tie++;
-    total++;
+    if (a > b) win += weight;
+    else if (a === b) tie += weight;
+    total += weight;
+    cases++;
   };
 
   const exact = villains.length * choose(deck.length - 2, need) <= EXACT_LIMIT;
   const runout = new Array(need);
   if (exact) {
-    for (const villain of villains) {
+    for (const [index, villain] of villains.entries()) {
       const rest = deck.filter((card) => card !== villain[0] && card !== villain[1]);
       const deal = (depth, from) => {
-        if (depth === need) return showdown(villain, runout);
+        if (depth === need) return showdown(villain, runout, weights[index]);
         for (let i = from; i < rest.length; i++) {
           runout[depth] = rest[i];
           deal(depth + 1, i + 1);
@@ -147,8 +172,9 @@ export const equity = (hero, combos, board, dead = [], samples = 100000) => {
     }
   } else {
     const next = random(1);
+    const pick = picker(weights, next);
     for (let n = 0; n < samples; n++) {
-      const villain = villains[Math.floor(next() * villains.length)];
+      const villain = villains[pick()];
       for (let i = 0; i < need; i++) {
         let card;
         do {
@@ -160,5 +186,5 @@ export const equity = (hero, combos, board, dead = [], samples = 100000) => {
     }
   }
 
-  return { win: win / total, tie: tie / total, lose: (total - win - tie) / total, exact, cases: total };
+  return { win: win / total, tie: tie / total, lose: (total - win - tie) / total, exact, cases };
 };

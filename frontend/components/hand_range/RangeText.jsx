@@ -9,7 +9,7 @@ const fit = (box) => {
 };
 
 // The range written out. Edit or paste, then press Enter or move on to apply it.
-const RangeText = ({ value, onApply }) => {
+const RangeText = ({ value, onApply, id = 'range-text', label = 'Range as text' }) => {
   const [draft, setDraft] = useState(null); // what is being typed, or null when showing the range
   const [problem, setProblem] = useState('');
   const box = useRef(null);
@@ -36,8 +36,8 @@ const RangeText = ({ value, onApply }) => {
 
   return (
     <div className="range-text">
-      <label htmlFor="range-text">As text</label>
-      <textarea id="range-text" ref={box} aria-label="Range as text" rows={1} spellCheck={false} autoCapitalize="off" autoComplete="off"
+      <label htmlFor={id}>As text</label>
+      <textarea id={id} ref={box} aria-label={label} rows={1} spellCheck={false} autoCapitalize="off" autoComplete="off"
         placeholder="Type or paste, like 88+, ATs+, KQo" value={draft ?? value}
         onFocus={() => setDraft((text) => text ?? value)}
         onChange={(e) => { setDraft(e.target.value); setProblem(''); }}

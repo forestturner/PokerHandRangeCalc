@@ -1,0 +1,196 @@
+/* Styles for the Options menu and the features it switches on. The looks are in here too. */
+.options { position: relative; }
+.options-count { display: inline-block; min-width: 17px; margin-left: 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; line-height: 17px; }
+.options-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 70px); overflow-y: auto; box-shadow: 0 10px 30px rgb(0 0 0 / .18); font-size: 12px; color: var(--muted); text-align: left; }
+.options-menu p { margin: 0 0 8px; }
+.options-menu fieldset { margin: 0 0 8px; padding: 0; border: 0; }
+.options-menu legend { margin-bottom: 4px; font-size: 13px; font-weight: bold; color: var(--text); }
+.options-menu label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
+.options-menu label b { display: block; color: var(--text); }
+.options-menu input { margin-top: 2px; accent-color: var(--accent); }
+.toolbar .options-menu .quick-sets button, .toolbar .options-menu .toggle { border-radius: 999px; font-size: 12px; padding: 2px 10px; }
+.toolbar .options-menu .quick-sets button[aria-pressed="true"] { background: var(--strong); border-color: var(--strong); color: var(--on-strong); }
+.options-menu .toggle { margin: 0; }
+
+/* Looks. Each only changes colours, corners, shadows and type; light and dark both work, through
+   light-dark(), which follows the page's color-scheme.
+   Radix Colors (slate and jade scales) is MIT licensed, Copyright (c) 2021 Radix.
+   Open Props (gray and indigo, radii, shadow and font stacks) is MIT licensed, Copyright (c) 2021 Adam Argyle. */
+:root[data-look="radix"] {
+  --page: light-dark(#f0f0f3, #111113);
+  --panel: light-dark(#fcfcfd, #18191b);
+  --surface: light-dark(#fff, #212225);
+  --line: light-dark(#e0e1e6, #2e3135);
+  --text: light-dark(#1c2024, #edeef0);
+  --muted: light-dark(#60646c, #b0b4ba);
+  --faint: light-dark(#8b8d98, #696e77);
+  --accent: #208368;
+  --link: light-dark(#208368, #1fd8a4);
+  --strong: light-dark(#1c2024, #edeef0);
+  --on-strong: light-dark(#fcfcfd, #111113);
+  --tile: light-dark(#f0f0f3, #212225);
+  --tile-pair: light-dark(#d6f1e3, #0b3b2c);
+  --tile-suited: light-dark(#e6f7ed, #0f2e22);
+  --track: light-dark(#e8e8ec, #272a2d);
+  --hover: light-dark(#f0f0f3, #212225);
+  --miss: light-dark(#acdec8, #1b5745);
+  --dash: light-dark(#cdced6, #43484e);
+  --edge: light-dark(#8b8d98, #696e77);
+  --dead: light-dark(#d9d9e0, #363a3f);
+  --tie: light-dark(#b9bbc6, #5a6169);
+  --same: light-dark(#f0f0f3, #2e3135);
+}
+[data-look="radix"] body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+[data-look="radix"] .panel { border-radius: 8px; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+[data-look="radix"] :is(.toolbar button, .quick-sets button, .toggle, .mode button, .saved-chip) { border-radius: 6px; }
+
+:root[data-look="open"] {
+  --page: light-dark(#e9ecef, #0d0f12);
+  --panel: light-dark(#f8f9fa, #16191d);
+  --surface: light-dark(#fff, #212529);
+  --line: light-dark(#dee2e6, #343a40);
+  --text: light-dark(#212529, #f1f3f5);
+  --muted: light-dark(#495057, #adb5bd);
+  --faint: light-dark(#adb5bd, #495057);
+  --accent: #3b5bdb;
+  --link: light-dark(#364fc7, #91a7ff);
+  --strong: light-dark(#212529, #f1f3f5);
+  --on-strong: light-dark(#f8f9fa, #16191d);
+  --tile: light-dark(#e9ecef, #212529);
+  --tile-pair: light-dark(#bac8ff, #283a94);
+  --tile-suited: light-dark(#dbe4ff, #212a4d);
+  --track: light-dark(#e9ecef, #343a40);
+  --hover: light-dark(#f1f3f5, #212529);
+  --miss: light-dark(#bac8ff, #2f44ad);
+  --dash: light-dark(#ced4da, #495057);
+  --edge: light-dark(#868e96, #868e96);
+  --dead: light-dark(#ced4da, #343a40);
+  --tie: light-dark(#adb5bd, #495057);
+  --same: light-dark(#f1f3f5, #343a40);
+}
+[data-look="open"] body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+[data-look="open"] .panel { border: 0; border-radius: 1rem; box-shadow: 0 3px 5px -2px rgb(36 38 40 / .08), 0 7px 14px -5px rgb(36 38 40 / .1); }
+[data-look="open"] .tile { border-radius: 5px; }
+[data-look="open"] :is(.toolbar button, .card, .slot) { border-radius: 10px; }
+
+/* In the manner of shadcn/ui: white, hairline borders, one near-black accent. Written here, not the library. */
+:root[data-look="neutral"] {
+  --page: light-dark(#fafafa, #09090b);
+  --panel: light-dark(#fff, #101013);
+  --surface: light-dark(#fff, #18181b);
+  --line: light-dark(#e4e4e7, #27272a);
+  --text: light-dark(#09090b, #fafafa);
+  --muted: light-dark(#71717a, #a1a1aa);
+  --faint: light-dark(#a1a1aa, #52525b);
+  --accent: light-dark(#18181b, #e4e4e7);
+  --link: light-dark(#18181b, #e4e4e7);
+  --strong: light-dark(#18181b, #fafafa);
+  --on-strong: light-dark(#fafafa, #18181b);
+  --tile: light-dark(#f4f4f5, #18181b);
+  --tile-pair: light-dark(#e4e4e7, #2e2e33);
+  --tile-suited: light-dark(#ececee, #232327);
+  --track: light-dark(#f4f4f5, #27272a);
+  --hover: light-dark(#f4f4f5, #1f1f23);
+  --miss: light-dark(#a1a1aa, #52525b);
+  --dash: light-dark(#d4d4d8, #3f3f46);
+  --edge: light-dark(#a1a1aa, #71717a);
+  --dead: light-dark(#d4d4d8, #3f3f46);
+  --tie: light-dark(#a1a1aa, #71717a);
+  --same: light-dark(#f4f4f5, #27272a);
+}
+[data-look="neutral"] body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -.005em; }
+[data-look="neutral"] .panel { border-radius: 10px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+[data-look="neutral"] :is(.toolbar button, .quick-sets button, .toggle, .mode button, .saved-chip) { border-radius: 6px; }
+/* the near-black accent turns light in dark mode, so text on it has to flip too */
+[data-look="neutral"] :is(.tile.selected:not(.hit, .miss, .part), .card.on-board, .start .primary, .options-count) { color: var(--on-strong); }
+[data-look="neutral"] .card.on-hero { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+/* Green felt, ivory cards and a gold accent. */
+:root[data-look="felt"] {
+  --page: light-dark(#2b6a50, #0a2319);
+  --panel: light-dark(#fbf7ea, #113527);
+  --surface: light-dark(#fffdf5, #1a4534);
+  --line: light-dark(#ddd2b4, #2a5a45);
+  --text: light-dark(#22271f, #f3eedd);
+  --muted: light-dark(#675f4a, #b7c4b4);
+  --faint: light-dark(#a89f86, #5f7d6c);
+  --accent: light-dark(#8c1d24, #d3a44a);
+  --link: light-dark(#8c1d24, #e8c27a);
+  --strong: light-dark(#22271f, #f3eedd);
+  --on-strong: light-dark(#fbf7ea, #113527);
+  --tile: light-dark(#efe8d3, #1a4534);
+  --tile-pair: light-dark(#ddd3b0, #2c5f48);
+  --tile-suited: light-dark(#e7dfc4, #22513e);
+  --track: light-dark(#eae1c8, #1f4b39);
+  --hover: light-dark(#f2ecd9, #1a4534);
+  --open: light-dark(#fbe9bd, #4a4420);
+  --miss: light-dark(#d9a3a6, #6b5a32);
+  --dash: light-dark(#c4b68f, #46735d);
+  --edge: light-dark(#9a8d6a, #6f9a82);
+  --dead: light-dark(#d4ccb4, #2f5443);
+  --tie: light-dark(#b9ae8c, #6f8a7a);
+  --lose: light-dark(#cfc4a3, #40503f);
+  --same: light-dark(#efe8d3, #2a5040);
+}
+[data-look="felt"] body { background: radial-gradient(ellipse at 50% 0, light-dark(#35805f, #13412f), var(--page) 70%) fixed; font-family: Avenir, Montserrat, Corbel, "Segoe UI", sans-serif; }
+[data-look="felt"] h1 { color: #fbf7ea; }
+[data-look="felt"] .panel { border-radius: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+[data-look="felt"] :is(.tile.selected:not(.hit, .miss, .part), .card.on-board, .start .primary, .options-count) { color: light-dark(#fff, #22180a); }
+/* cards stay ivory in both themes, like real ones */
+[data-look="felt"] :is(.card:not(.on-board, .on-hero, .on-dead, .has-heat), .slot.is-filled) { background: #fdfbf4; color: #1d1d1f; --spades: #1d1d1f; --hearts: #c8232c; --diamonds: #1763c6; --clubs: #17803d; }
+[data-look="felt"] .card.on-hero { background: #8c1d24; border-color: #8c1d24; color: #fff; }
+
+/* ready-made ranges by seat */
+.positions { align-items: center; font-size: 12px; color: var(--muted); }
+.positions small { color: var(--muted); }
+.positions button[aria-pressed="true"] small { color: inherit; }
+
+/* partial hands and suit combos */
+.paint-bar { align-items: center; font-size: 12px; color: var(--muted); }
+/* filled from the bottom as far as the hand counts; the shadow keeps the name readable on both halves */
+.tile.selected.part { background: linear-gradient(to top, var(--accent) var(--part), var(--tile) var(--part)); color: #fff; text-shadow: 0 0 3px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .9); box-shadow: inset 0 0 0 2px var(--accent); }
+.suit-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.suit-picker b { min-width: 2.6em; color: var(--text); }
+.suit-picker button { display: inline-flex; gap: 2px; border: 1px solid var(--edge); border-radius: 6px; background: var(--surface); padding: 2px 5px; font-size: 13px; }
+.suit-picker button[aria-pressed="false"] { opacity: .4; border-style: dashed; }
+.suit-picker button.is-taken { text-decoration: line-through; }
+.text-note { margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+/* range against range */
+.versus-bar { height: 10px; border-radius: 5px; overflow: hidden; background: var(--muted); }
+.versus-bar span { display: block; height: 100%; background: var(--accent); }
+.versus-sides { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.versus-sides b { color: var(--text); }
+.versus-sides i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.versus-sides small { margin-left: auto; }
+.key-theirs { background: var(--muted); }
+.versus-table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.versus-table th { font-weight: normal; text-align: left; }
+.versus-table thead th { color: var(--muted); }
+.versus-table td, .versus-table thead th:not(:first-child) { width: 4.5em; text-align: right; }
+.versus-head { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.versus-head h3 { font-size: 13px; }
+.versus-size { margin-left: auto; font-size: 12px; color: var(--muted); }
+.versus .matrix { max-width: 440px; margin: 0 auto; }
+.versus .tile { font-size: clamp(8px, 2.4vw, 11px); }
+
+/* more opponents */
+.opponents-detail { margin: 0; color: var(--muted); }
+.opponents-detail span { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
+.opponents ol { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; }
+.opponents li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--line); }
+.opponents li > b, .opponents li > label { width: 6.5em; font-weight: bold; }
+.opponents input { flex: 1; min-width: 110px; border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; background: var(--surface); color: var(--text); font: 12px/1.4 ui-monospace, monospace; }
+.opponents select { width: 6.5em; border: 1px solid var(--line); border-radius: 6px; padding: 2px; background: var(--surface); color: var(--text); font: inherit; }
+.opponents li p { width: 100%; margin: 0; color: var(--hearts); }
+
+/* the Options button makes five in the toolbar: keep each label on one line on a phone */
+.toolbar button { white-space: nowrap; }
+@media (max-width: 500px) {
+  .toolbar { gap: 5px; }
+  .toolbar button { padding: 4px 8px; font-size: 12px; }
+}
+/* ...and on mid-width screens there is no longer room for it beside the title */
+@media (min-width: 1101px) and (max-width: 1240px) {
+  .toolbar { position: static; grid-column: 1 / -1; justify-content: flex-end; margin-bottom: -8px; }
+}

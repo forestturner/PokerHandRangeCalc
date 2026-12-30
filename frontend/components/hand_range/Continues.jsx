@@ -1,6 +1,7 @@
 import React from 'react';
 import { TOP_PAIR_OR_BETTER, ANY_DRAW } from '../../util/hand_breakdown.js';
 
+const tidy = (n) => String(Number(n.toFixed(2)));
 const percent = (count, total) => `${(total ? (count / total) * 100 : 0).toFixed(1)}%`;
 
 // Shown while rows are being added up: what share of the range is in at least one ticked row.
@@ -16,7 +17,7 @@ const Continues = ({ chosen, onChoose, count, total, pinned, board }) => {
       <p className="continues-total" aria-live="polite">
         <strong>{percent(count, total)}</strong> continues · {percent(total - count, total)} folds
         <span>
-          {count} of {total} combos, each counted once
+          {tidy(count)} of {tidy(total)} combos, each counted once
           {pinned && <> · pinned range {percent(pinned.count, pinned.total)}</>}
         </span>
       </p>

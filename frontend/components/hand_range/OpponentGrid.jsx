@@ -3,16 +3,27 @@ import React, { useRef, useState } from 'react';
 import { handFacts } from '../../util/range.js';
 import useArrowKeys from './useArrowKeys.js';
 
-const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live }) => {
+// The last four props serve options: partial hands (brush, weightOf, onWeigh, shareOf) and
+// suit picking (onInspect). Without them a click simply adds or removes a hand.
+const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live, brush = null, weightOf, onWeigh, shareOf, onInspect }) => {
   const paint = useRef(false); // what a mouse drag is setting hands to
   const usedPointer = useRef(false); // so the click after a mouse press doesn't undo it
   const last = useRef(null); // where the mouse was, to fill in squares a fast drag jumps over
   const [looked, setLooked] = useState(null); // the hand last pointed at
 
+  const otherWeight = (tile) => brush !== null && weightOf(tile.string) !== brush;
   const set = (tile, selected) => {
-    if (tile.selected === selected) return;
+    const reweigh = selected && otherWeight(tile);
+    if (tile.selected === selected && !reweigh) return;
     tile.selected = selected;
+    if (reweigh) onWeigh(tile.string, brush);
     updateOGrid(opponentGrid);
+  };
+  // What a click does: a hand painted at another weight is repainted rather than removed.
+  const toggled = (tile) => !tile.selected || otherWeight(tile);
+  const inspect = (tile) => {
+    if (!tile.selected) set(tile, true);
+    onInspect(tile.string);
   };
 
   const tiles = opponentGrid.grid.flat();
@@ -24,7 +35,7 @@ const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live }) => {
       const x = from.x + ((e.clientX - from.x) * i) / steps;
       const y = from.y + ((e.clientY - from.y) * i) / steps;
       const hand = document.elementFromPoint(x, y)?.closest('.tile')?.textContent;
-      const tile = tiles.find((t) => t.string === hand);
+      const tile = e.currentTarget.contains(document.elementFromPoint(x, y)) && tiles.find((t) => t.string === hand);
       if (tile) set(tile, paint.current);
     }
     last.current = { x: e.clientX, y: e.clientY };
@@ -43,20 +54,22 @@ const OpponentGrid = ({ opponentGrid, updateOGrid, focused, live }) => {
           {...keys.item(i)}
           tile={tile}
           hit={focused && { count: focused.hands[tile.string] || 0, live: live[tile.string] }}
+          part={shareOf?.(tile.string)}
           // Touch keeps plain taps, so a swipe over the grid still scrolls the page.
           onPointerEnter={() => setLooked(tile.string)}
           onFocus={() => setLooked(tile.string)}
           onPointerDown={(e) => {
             setLooked(tile.string);
-            usedPointer.current = e.pointerType !== 'touch' && e.button === 0;
+            usedPointer.current = !onInspect && e.pointerType !== 'touch' && e.button === 0;
             last.current = usedPointer.current ? { x: e.clientX, y: e.clientY } : null;
             if (!usedPointer.current) return;
-            paint.current = !tile.selected;
+            paint.current = toggled(tile);
             set(tile, paint.current);
           }}
           onClick={(e) => {
             // detail is 0 for keyboard and assistive-technology clicks, which never paint.
-            if (e.detail === 0 || !usedPointer.current) set(tile, !tile.selected);
+            if (onInspect) inspect(tile);
+            else if (e.detail === 0 || !usedPointer.current) set(tile, toggled(tile));
           }}
         />
       ))}

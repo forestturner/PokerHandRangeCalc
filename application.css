@@ -221,7 +221,7 @@ button.result-row[aria-pressed="true"] .result-bar { background: var(--hit); }
 /* Side by side, the grid stays put while the results scroll past it. It is sized to fit the
    window's height: the panel is about 185px taller than it is wide. */
 @media (min-width: 901px) and (min-height: 680px) {
-  .layout { grid-template-columns: minmax(0, min(620px, calc(100vh - 202px))) minmax(0, 500px); }
+  .layout { grid-template-columns: minmax(0, min(620px, calc(100vh - 202px - var(--extra, 0px)))) minmax(0, 500px); }
   .range-panel { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
 }
 

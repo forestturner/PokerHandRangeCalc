@@ -41,10 +41,13 @@ const percent = (share) => `${(share * 100).toFixed(1)}%`;
 
 const rows = (list, total) => list
   .filter((row) => row.count > 0)
-  .map((row) => `- ${row.label}: ${percent(row.count / total)} (${row.count})`);
+  .map((row) => `- ${row.label}: ${percent(row.count / total)} (${Number(row.count.toFixed(2))})`);
 
-export const summaryText = ({ hands, combos, hero, board, dead, result, breakdown, link }) => {
-  const lines = [`Opponent range (${combos} combos, ${percent(combos / 1326)}): ${notation(hands)}`];
+export const summaryText = ({ hands, combos, hero, board, dead, result, breakdown, link, partial = '', dropped = [] }) => {
+  const count = (n) => String(Number(n.toFixed(2)));
+  const lines = [`Opponent range (${count(combos)} combos, ${percent(combos / 1326)}): ${notation(hands)}`];
+  if (partial) lines.push(`Only some of the time: ${partial}`);
+  if (dropped.length) lines.push(`Left out: ${dropped.map((key) => cards([key.slice(0, 2), key.slice(2)]).replace(' ', '')).join(', ')}`);
   if (hero.length) lines.push(`My hand: ${cards(hero)}`);
   if (board.length) lines.push(`Board: ${cards(board)}`);
   if (dead.length) lines.push(`Dead: ${cards(dead)}`);
@@ -52,7 +55,7 @@ export const summaryText = ({ hands, combos, hero, board, dead, result, breakdow
     lines.push(`My equity: ${percent(result.win + result.tie / 2)} (win ${percent(result.win)}, tie ${percent(result.tie)}${result.exact ? '' : ', simulated'})`);
   }
   if (breakdown.made.length && breakdown.total) {
-    lines.push('', `How the range hits (${breakdown.total} combos possible):`, ...rows(breakdown.made, breakdown.total));
+    lines.push('', `How the range hits (${count(breakdown.total)} combos possible):`, ...rows(breakdown.made, breakdown.total));
     const draws = rows(breakdown.draws, breakdown.total);
     if (draws.length) lines.push('Draws:', ...draws);
   }

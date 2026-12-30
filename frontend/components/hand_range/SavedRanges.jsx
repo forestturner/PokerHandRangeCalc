@@ -10,7 +10,11 @@ const storage = () => {
   }
 };
 
-const SavedRanges = ({ current, onLoad }) => {
+// "extras" holds partial hands and left-out combos, when there are any.
+const same = (entry, current, extras) => entry.range === current
+  && JSON.stringify([entry.weights ?? {}, entry.dropped ?? []]) === JSON.stringify([extras.weights ?? {}, extras.dropped ?? []]);
+
+const SavedRanges = ({ current, extras = {}, onLoad }) => {
   const [list, setList] = useState(() => readRanges(storage()));
   const [name, setName] = useState(null); // text of the name box, or null while it is closed
   const [removed, setRemoved] = useState(null); // the list before the last delete, for undo
@@ -23,7 +27,7 @@ const SavedRanges = ({ current, onLoad }) => {
   const save = (e) => {
     e.preventDefault();
     if (!name.trim()) return;
-    keep(addRange(list, name, current));
+    keep(addRange(list, name, current, extras));
     setName(null);
     setRemoved(null);
   };
@@ -36,8 +40,8 @@ const SavedRanges = ({ current, onLoad }) => {
     <div className="saved">
       <h3>Saved</h3>
       {list.map((entry) => (
-        <span key={entry.name} className={entry.range === current ? 'saved-chip is-current' : 'saved-chip'}>
-          <button type="button" aria-pressed={entry.range === current} onClick={() => onLoad(entry.range)}>{entry.name}</button>
+        <span key={entry.name} className={same(entry, current, extras) ? 'saved-chip is-current' : 'saved-chip'}>
+          <button type="button" aria-pressed={same(entry, current, extras)} onClick={() => onLoad(entry)}>{entry.name}</button>
           <button type="button" aria-label={`Delete ${entry.name}`} onClick={() => remove(entry)}>×</button>
         </span>
       ))}

@@ -4,6 +4,7 @@ import CompareKey from './CompareKey.jsx';
 import Continues from './Continues.jsx';
 import { breakdown as breakDown, union } from '../../util/hand_breakdown.js';
 import { pinnedRange } from '../../util/compare.js';
+import { formatCount } from '../../util/weights.js';
 import { CardFace } from './CardPicker.jsx';
 
 const percentOf = (count, total) => (total ? (count / total) * 100 : 0);
@@ -43,7 +44,7 @@ const Rows = ({ rows, total, others, otherTotal, focus, onFocus, chosen, onChoos
               ) : (
                 <>
                   <Bar percent={percent} />
-                  <span className="result-count">{row.count}</span>
+                  <span className="result-count">{formatCount(row.count)}</span>
                   <span className="result-percent">{percent.toFixed(1)}%</span>
                 </>
               )}
@@ -51,7 +52,7 @@ const Rows = ({ rows, total, others, otherTotal, focus, onFocus, chosen, onChoos
             {open && (
               <ul className="result-hands" aria-label={`Hands that make ${row.label}`}>
                 {Object.entries(row.hands).sort((a, b) => b[1] - a[1]).map(([hand, count]) => (
-                  <li key={hand}>{hand} <span>{count}</span></li>
+                  <li key={hand}>{hand} <span>{formatCount(count)}</span></li>
                 ))}
               </ul>
             )}
@@ -68,7 +69,7 @@ const Rows = ({ rows, total, others, otherTotal, focus, onFocus, chosen, onChoos
 const hint = (total, board) => {
   if (total === 0) return 'Every hand in the range uses a card that is already taken. Add more hands.';
   if (board.length > 5) return 'A board has at most 5 cards. Remove some to see the results.';
-  return `${total} combos selected. Pick 3 to 5 board cards to see how they hit.`;
+  return `${formatCount(total)} combos selected. Pick 3 to 5 board cards to see how they hit.`;
 };
 
 const Results = ({ breakdown, board, dead, hero, combos, size, pinned, onPin, chosen, onChoose, focus, onFocus, summary, spot }) => {
@@ -76,7 +77,7 @@ const Results = ({ breakdown, board, dead, hero, combos, size, pinned, onPin, ch
   const [writing, setWriting] = useState(false);
   const other = useMemo(() => {
     if (!pinned) return null;
-    const range = pinnedRange(pinned, [...dead, ...board, ...hero]);
+    const range = pinnedRange(pinned.range, [...dead, ...board, ...hero], pinned);
     return { ...range, ...breakDown(range.combos, board) };
   }, [pinned, board, dead, hero]);
   const adding = chosen && made.length > 0;
@@ -89,7 +90,7 @@ const Results = ({ breakdown, board, dead, hero, combos, size, pinned, onPin, ch
         <h2>How the range hits</h2>
         {hasRows && (
           <span className="results-spot" aria-live="polite">
-            {total} combos on {board.map((card) => <CardFace key={card} card={card} />)}
+            {formatCount(total)} combos on {board.map((card) => <CardFace key={card} card={card} />)}
           </span>
         )}
       </div>

@@ -16,8 +16,9 @@ export const decodeRange = (text, size) => {
   return Array.from({ length: size }, (_, i) => Boolean(binary.charCodeAt(i >> 3) & (1 << (i % 8))));
 };
 
-export const toHash = ({ range, hero = [], board, dead }) => {
-  const parts = [['r', range], ['h', hero.join('')], ['b', board.join('')], ['d', dead.join('')]]
+export const toHash = ({ range, hero = [], board, dead, weights = {}, dropped = [] }) => {
+  const partial = Object.entries(weights).map(([hand, weight]) => hand + weight).join('.');
+  const parts = [['r', range], ['h', hero.join('')], ['b', board.join('')], ['d', dead.join('')], ['w', partial], ['x', dropped.join('.')]]
     .filter(([, value]) => value)
     .map(([key, value]) => `${key}=${value}`);
   return parts.length ? `#/?${parts.join('&')}` : '#/';
@@ -32,5 +33,13 @@ export const fromHash = (hash) => {
     used.add(card);
     return true;
   }).slice(0, limit) || [];
-  return { range: params.get('r') || '', hero: cards('h', 2), board: cards('b', 5), dead: cards('d', 52) };
+  const spot = { range: params.get('r') || '', hero: cards('h', 2), board: cards('b', 5), dead: cards('d', 52) };
+
+  // Partial hands (w=AQo50.KK25) and combos left out (x=AsKs.AhKh), only when a link has them.
+  const tokens = (key) => (params.get(key) || '').split('.');
+  const weights = tokens('w').map((token) => /^([AKQJT2-9]{2}[so]?)(25|50|75)$/.exec(token)).filter(Boolean);
+  if (weights.length) spot.weights = Object.fromEntries(weights.map(([, hand, weight]) => [hand, Number(weight)]));
+  const dropped = tokens('x').filter((key) => CARD.test(key.slice(0, 2)) && CARD.test(key.slice(2)) && key.slice(0, 2) !== key.slice(2));
+  if (dropped.length) spot.dropped = dropped;
+  return spot;
 };

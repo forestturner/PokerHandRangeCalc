@@ -102,26 +102,31 @@ export const handName = ([first, second]) => {
   return high[0] + low[0] + (high[1] === low[1] ? 's' : 'o');
 };
 
+const weightOf = (combos) => combos.reduce((sum, hole) => sum + (hole.weight ?? 1), 0);
+
 // Each row also carries how many combos of each starting hand are in it, and "live" how many
 // combos of that hand are in the range at all.
 export const breakdown = (combos, board) => {
-  if (board.length < 3 || board.length > 5) return { total: combos.length, made: [], draws: [], live: {} };
+  if (board.length < 3 || board.length > 5) return { total: weightOf(combos), made: [], draws: [], live: {} };
   const tally = new Map();
   const live = {};
-  const add = (key, hand) => {
+  let total = 0;
+  const add = (key, hand, weight) => {
     const row = tally.get(key) || { count: 0, hands: {} };
-    row.count++;
-    row.hands[hand] = (row.hands[hand] || 0) + 1;
+    row.count += weight;
+    row.hands[hand] = (row.hands[hand] || 0) + weight;
     tally.set(key, row);
   };
   for (const hole of combos) {
     const hand = handName(hole);
-    live[hand] = (live[hand] || 0) + 1;
-    add(classify(hole, board), hand);
-    draws(hole, board).forEach((key) => add(key, hand));
+    const weight = hole.weight ?? 1;
+    total += weight;
+    live[hand] = (live[hand] || 0) + weight;
+    add(classify(hole, board), hand, weight);
+    draws(hole, board).forEach((key) => add(key, hand, weight));
   }
   const rows = (list) => list.map(([key, label]) => ({ key, label, ...(tally.get(key) || { count: 0, hands: {} }) }));
-  return { total: combos.length, made: rows(MADE_HANDS), draws: board.length < 5 ? rows(DRAWS) : [], live };
+  return { total, made: rows(MADE_HANDS), draws: board.length < 5 ? rows(DRAWS) : [], live };
 };
 
 // Combos that are in any of the chosen rows, each counted once however many rows it is in.
@@ -133,8 +138,8 @@ export const union = (combos, board, keys) => {
     for (const hole of combos) {
       if (!chosen.has(classify(hole, board)) && !draws(hole, board).some((key) => chosen.has(key))) continue;
       const hand = handName(hole);
-      hands[hand] = (hands[hand] || 0) + 1;
-      count++;
+      hands[hand] = (hands[hand] || 0) + (hole.weight ?? 1);
+      count += hole.weight ?? 1;
     }
   }
   return { count, hands };

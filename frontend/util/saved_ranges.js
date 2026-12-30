@@ -23,8 +23,8 @@ export const writeRanges = (storage, list) => {
 };
 
 // Saving under a name already in use replaces that range.
-export const addRange = (list, name, range) => {
-  const entry = { name: name.trim(), range };
+export const addRange = (list, name, range, extras) => {
+  const entry = { name: name.trim(), range, ...extras };
   const at = list.findIndex((other) => other.name === entry.name);
   return at === -1 ? [...list, entry] : list.map((other, i) => (i === at ? entry : other));
 };
