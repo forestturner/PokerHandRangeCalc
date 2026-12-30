@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
-// 169 starting hands in the opponent's range, plus two 52-card grids.
-const EXPECTED_TILES = 169 + 52 + 52;
+// 169 starting hands in the range grid, plus the 52-card picker.
+const EXPECTED_TILES = 169 + 52;
 const TIMEOUT_MS = 5000;
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -31,7 +31,7 @@ try {
   errors.push(error.message);
 }
 
-const countTiles = () => window.document.querySelectorAll('#main .tile').length;
+const countTiles = () => window.document.querySelectorAll('#main .tile, #main .card').length;
 const deadline = Date.now() + TIMEOUT_MS;
 while (countTiles() < EXPECTED_TILES && errors.length === 0 && Date.now() < deadline) {
   await new Promise((done) => setTimeout(done, 50));

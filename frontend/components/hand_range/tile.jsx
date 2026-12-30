@@ -1,51 +1,27 @@
 import React from 'react';
 
-class Tile extends React.Component{
-  constructor(props){
-    super(props);
-    this.handleClick = this.handleClick.bind(this);
+const kind = (hand) => (hand.length === 2 ? 'pair' : hand[2] === 's' ? 'suited' : 'offsuit');
+
+// "hit" is set while a result row is highlighted: how many of this hand's live combos are in it.
+const Tile = ({ tile, hit, ...handlers }) => {
+  let state = tile.selected ? ' selected' : '';
+  let fill;
+  if (hit) {
+    state += hit.count ? ' hit' : ' miss';
+    if (hit.count) fill = { '--fill': `${(hit.count / hit.live) * 100}%` };
   }
-
-  handleClick(e) {
-    this.props.tile.toggleSelected();
-
-    if(this.props.updateOGrid !== undefined){
-      this.props.updateOGrid(this.props.opponentGrid);
-    } else if (this.props.updateHGrid !== undefined) {
-      this.props.updateHGrid(this.props.heroGrid);
-    } else {
-      this.props.updateTGrid(this.props.tableGrid);
-    }
-  }
-
-  render() {
-    const tile = this.props.tile;
-    const text = tile.string;
-    let klass;
-    if (tile.selected){
-      klass = 'selected'
-    } else {
-      klass = 'unselected'
-    }
-
-
-    if(tile.color === "red")
-    {
-      klass = `tile ${klass} red`;
-    } else if (tile.color ==="black")
-    {
-      klass = `tile ${klass} black`;
-    } else {
-      klass = `tile ${klass}`;
-    }
-
-
-    return (
-      <div className={klass} onClick={this.handleClick}>{text}</div>
-
-    );
-  }
-}
+  return (
+    <button
+      type="button"
+      className={`tile ${kind(tile.string)}${state}`}
+      style={fill}
+      title={hit?.count ? `${tile.string}: ${hit.count} of ${hit.live} combos` : undefined}
+      aria-pressed={tile.selected}
+      {...handlers}
+    >
+      {tile.string}
+    </button>
+  );
+};
 
 export default Tile;
-{/* <div  onClick={this.handleClick}>{text}</div> */}
